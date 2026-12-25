@@ -1,0 +1,82 @@
+import { costBook } from "@/data/costs";
+import { drivers } from "@/data/drivers";
+import { offers } from "@/data/offers";
+import { pastTrips } from "@/data/pastTrips";
+import { people } from "@/data/people";
+import { trucks } from "@/data/trucks";
+import type { Instant } from "@/lib/clock";
+import type { Driver, Truck } from "@/lib/fleet";
+import type { PastTrip } from "@/lib/lanes";
+import { database, postgresState, sharedStore } from "@/lib/shared-state";
+import type { CostBook, Offer } from "@/lib/trip";
+
+export type Role = "manager" | "dispatcher" | "driver";
+export type Person = { id: string; name: string; role: Role; driverId: string | null };
+export type Booking = { id: string; offerId: string; truckId: string; bookedBy: string; bookedAt: Instant };
+
+/** All data goes through here. For a real company the same methods work on the tables in supabase/migrations. */
+export interface Store {
+  people(): Promise<Person[]>;
+  trucks(): Promise<Truck[]>;
+  drivers(): Promise<Driver[]>;
+  offers(): Promise<Offer[]>;
+  addOffer(offer: Omit<Offer, "id">): Promise<Offer>;
+  bookings(): Promise<Booking[]>;
+  /** Returns null when the load or the truck was booked in the meantime. */
+  addBooking(booking: Omit<Booking, "id">): Promise<Booking | null>;
+  removeBooking(id: string): Promise<boolean>;
+  costs(): Promise<CostBook>;
+  saveCosts(costs: CostBook): Promise<void>;
+  pastTrips(): Promise<PastTrip[]>;
+}
+
+const seed = () => ({ offers: [...offers], bookings: [] as Booking[], costs: structuredClone(costBook), lastNumber: 4200 });
+
+export function createMemoryStore(state = seed()): Store {
+  const nextNumber = () => (state.lastNumber += 1);
+
+  return {
+    people: async () => people,
+    trucks: async () => trucks,
+    drivers: async () => drivers,
+    offers: async () => state.offers,
+    addOffer: async (offer) => {
+      const added = { ...offer, id: `L-${nextNumber()}` };
+      state.offers = [...state.offers, added];
+      return added;
+    },
+    bookings: async () => state.bookings,
+    addBooking: async (booking) => {
+      if (state.bookings.some((b) => b.offerId === booking.offerId || b.truckId === booking.truckId)) return null;
+      const added = { ...booking, id: `B-${nextNumber()}` };
+      state.bookings = [...state.bookings, added];
+      return added;
+    },
+    removeBooking: async (id) => {
+      const before = state.bookings.length;
+      state.bookings = state.bookings.filter((b) => b.id !== id);
+      return state.bookings.length < before;
+    },
+    costs: async () => state.costs,
+    saveCosts: async (costs) => {
+      state.costs = costs;
+    },
+    pastTrips: async () => pastTrips,
+  };
+}
+
+function openStore(): Store {
+  const db = database();
+  if (!db) return createMemoryStore();
+  return sharedStore(postgresState(db, seed), createMemoryStore, ["people", "trucks", "drivers", "offers", "bookings", "costs", "pastTrips"]);
+}
+
+// Kept on globalThis, so pages and API routes share one copy and a hot reload does not lose bookings.
+const shared = globalThis as typeof globalThis & { haldenStore?: Store };
+
+export const getStore = (): Store => (shared.haldenStore ??= openStore());
+
+/** Tests start from fresh data. */
+export const resetStore = () => {
+  shared.haldenStore = createMemoryStore();
+};

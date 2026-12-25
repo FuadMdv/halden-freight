@@ -1,0 +1,31 @@
+/* My trip: the road on the left, the plan of the driver step by step on the right. */
+
+.my-trip { flex: 1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; }
+.my-trip .stage { min-height: 390px; border-radius: 18px; }
+
+.plan { margin: 8px 0 0; padding: 0; list-style: none; }
+.plan li { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 44px; align-content: start; padding-bottom: 30px; line-height: 1.35; }
+.plan time { text-align: right; color: var(--ink-2); white-space: nowrap; }
+.plan b, .plan small { display: block; }
+.plan b { font-size: 18px; line-height: 1.25; }
+.plan small { margin-top: 3px; font-size: 15px; }
+.plan li::before { content: ""; position: absolute; left: 119px; top: 5px; width: 13px; height: 13px; border-radius: 50%; background: var(--ink); }
+.plan li:not(:last-child)::after { content: ""; position: absolute; left: 124.5px; top: 25px; bottom: 2px; border-left: 2px solid var(--context); }
+/* Driving is the blue of the road on the map. */
+.plan [data-kind="drive"]::before { background: var(--accent); }
+.plan [data-kind="drive"]:not(:last-child)::after { border-color: var(--accent); }
+.plan li:last-child { padding-bottom: 0; }
+
+.my-hours { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); }
+.my-hours summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
+.my-hours summary::-webkit-details-marker { display: none; }
+.my-hours[open] summary svg { transform: rotate(180deg); }
+
+@media (max-width: 1100px) {
+  .my-trip { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 860px) {
+  /* On the road the plan matters more than the map. */
+  .my-trip > :last-child { order: -1; }
+}

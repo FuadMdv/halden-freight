@@ -1,0 +1,61 @@
+/* The live map and the pins on it. Used by Today, Return loads and My trip. */
+
+.stage { position: relative; min-width: 0; background: #f9f9f8; overflow: hidden; }
+.road-map, .road-map > .road-map-canvas { position: absolute; inset: 0; }
+/* `clip`, not `hidden`: a hidden box can still be scrolled by the keyboard, and the map would slide away. */
+.road-map { overflow: clip; }
+.road-map > .pin { position: absolute; top: 0; left: 0; width: 0; height: 0; padding: 0; border: 0; background: none; }
+.stage .maplibregl-ctrl.maplibregl-ctrl-attrib { padding: 3px 18px 3px 10px; border-radius: 8px 0 0; background: rgb(255 255 255 / 0.8); font: 14px var(--sans); color: var(--ink-3); }
+.stage .maplibregl-ctrl-attrib a { color: inherit; }
+
+.truck-mark { width: 20px; height: 20px; flex: none; fill: currentColor; }
+
+/* A truck stands on its city like a map pin: a disc above a small point. */
+.pin-truck { --size: 38px; z-index: 1; }
+.pin-truck .truck-mark { position: absolute; left: calc(var(--size) / -2); bottom: 8px; width: var(--size); height: var(--size); padding: calc(var(--size) * 0.23); border-radius: 50%; background: var(--ink); color: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / 0.16); transition: transform 150ms; }
+.pin-truck::after { content: ""; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+.pin-truck[data-state="waiting"] { --size: 46px; z-index: 2; }
+.pin-truck[data-state="waiting"] .truck-mark { background: var(--signal); color: var(--ink); }
+.pin-truck[data-chosen] { --size: 60px; z-index: 4; }
+.pin-truck[data-chosen] .truck-mark { bottom: calc(var(--size) / -2); background: var(--accent); color: #fff; box-shadow: 0 0 0 10px rgb(31 122 240 / 0.18); }
+.pin-truck[data-chosen]::after { display: none; }
+button.pin-truck:not([data-chosen]):hover { z-index: 5; }
+button.pin-truck:not([data-chosen]):hover .truck-mark { transform: scale(1.1); }
+.pin-truck:focus-visible { outline: 0; }
+.pin-truck:focus-visible .truck-mark { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* The name of a truck shows only under the pointer. */
+.pin-name { position: absolute; left: 0; bottom: calc(var(--size) + 16px); padding: 5px 11px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 15px; white-space: nowrap; transform: translateX(-50%); opacity: 0; transition: opacity 120ms; pointer-events: none; }
+.pin-truck:hover .pin-name, .pin-truck:focus-visible .pin-name { opacity: 1; }
+
+.pin-stop { z-index: 3; pointer-events: none; }
+.pin-stop > i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border: 5px solid #fff; border-radius: 50%; background: var(--ink); box-shadow: 0 1px 5px rgb(0 0 0 / 0.25); }
+.pin-label { position: absolute; top: 22px; left: 0; display: flex; align-items: center; gap: 11px; padding: 7px 18px 7px 7px; border-radius: 16px; background: #fff; box-shadow: 0 4px 18px rgb(0 0 0 / 0.1); line-height: 1.25; white-space: nowrap; transform: translateX(-50%); }
+.pin-label b, .pin-label small { display: block; }
+.pin-label > i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; background: #f2f2f0; }
+.pin-stop[data-above] .pin-label { top: auto; bottom: 22px; }
+/* The chosen truck is a large disc, so a label on the same city keeps further away. */
+.pin-stop[data-under-truck] > i { display: none; }
+.pin-stop[data-under-truck] .pin-label { top: 50px; }
+
+.map-zoom { position: absolute; right: 18px; bottom: 46px; display: grid; border-radius: 14px; background: var(--paper); box-shadow: 0 4px 18px rgb(0 0 0 / 0.1); overflow: hidden; }
+.map-zoom button { display: grid; place-items: center; width: 46px; height: 46px; border: 0; background: none; }
+.map-zoom button + button { border-top: 1px solid var(--line); }
+.map-zoom button:hover { background: var(--soft); }
+
+@media (max-width: 860px) {
+  /* The map takes the top of the block, and what stood over it goes under it. */
+  .stage { background: none; }
+  .road-map { inset: 0 0 auto; height: 390px; }
+  .stage .maplibregl-ctrl.maplibregl-ctrl-attrib { padding-inline: 8px; }
+  .map-zoom, .pin-label > i, .pin-label small { display: none; }
+  .pin-label { padding: 5px 11px; border-radius: 9px; font-size: 15px; }
+  .pin-truck { --size: 30px; }
+  .pin-truck[data-state="waiting"] { --size: 36px; }
+  .pin-truck[data-chosen] { --size: 46px; }
+  .pin-stop[data-under-truck] .pin-label { top: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-truck .truck-mark, .pin-name { transition: none; }
+}

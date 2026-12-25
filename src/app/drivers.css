@@ -1,0 +1,41 @@
+/* Drivers: a line of strokes for each driver. It opens to show the day of that driver. */
+
+.hours-driver { margin-inline: -12px; border-radius: 14px; }
+.hours-driver[data-open] { background: #f6f6f5; }
+.hours-axis, .hours-row { display: grid; grid-template-columns: 190px minmax(0, 1fr) 130px; align-items: center; gap: 20px; }
+.hours-axis { margin-top: 18px; }
+.hours-scale { position: relative; grid-column: 2; height: 24px; font-size: 15px; color: var(--ink-3); }
+.hours-scale span { position: absolute; white-space: nowrap; }
+.hours-row { width: 100%; height: 64px; padding: 0 12px; border: 0; border-radius: 14px; background: none; text-align: left; line-height: 1.25; }
+.hours-row:hover { background: var(--soft); }
+.hours-row[aria-expanded="true"] { background: none; }
+.hours-name { white-space: nowrap; }
+.hours-name b, .hours-name small { display: block; }
+.hours-left { text-align: right; white-space: nowrap; }
+
+/* A driver's 14 hours on one line. */
+.hours-track { position: relative; overflow: hidden; height: 20px; border-radius: 6px; }
+.hours-track i { position: absolute; inset: 0 auto 0 0; }
+.hours [data-kind] { --tone: var(--context); }
+.hours [data-kind="driven"] { --tone: var(--ink); }
+.hours [data-kind="needed"] { --tone: var(--accent); }
+.hours [data-kind="over"] { --tone: var(--bad); }
+.hours-track i { background: var(--tone); }
+
+.hours-legend { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; color: var(--ink-2); }
+.hours-legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 8px; border-radius: 3px; background: var(--tone); }
+
+.driver { display: grid; grid-template-columns: auto minmax(0, 520px); justify-content: space-between; gap: 48px; padding: 12px 12px 22px; }
+.driver dl { display: flex; gap: 44px; }
+.driver dt { color: var(--ink-3); }
+.driver dd { font-size: 24px; line-height: 1.3; letter-spacing: -0.02em; white-space: nowrap; }
+.driver .table td { padding: 6px 0; }
+
+@media (max-width: 860px) {
+  .hours-axis { display: none; }
+  .hours-row { height: auto; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding-block: 12px; }
+  .hours-track { grid-area: 2 / 1 / auto / -1; }
+  .hours-legend { margin-bottom: 10px; }
+  .driver { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .driver dl { flex-direction: column; gap: 8px; }
+}
