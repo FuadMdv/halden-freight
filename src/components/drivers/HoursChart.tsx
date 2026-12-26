@@ -2,7 +2,6 @@ import { duration } from "@/lib/clock";
 import { LIMITS } from "@/lib/hours";
 import { placeName } from "@/lib/places";
 import type { DriverRow } from "@/server/views";
-import { DriverDetails } from "./DriverDetails";
 
 /** One stroke is a quarter of an hour of driving. */
 const QUARTER = 15;
@@ -13,9 +12,9 @@ const share = (minutes: number) => `${(minutes / SCALE) * 100}%`;
 const strokes = (count: number) => `max(0px, ${share(count * QUARTER)} - 2px)`;
 const quarters = (minutes: number) => Math.round(minutes / QUARTER);
 
-type HoursChartProps = { drivers: DriverRow[]; openId: string | null; onOpen: (id: string) => void };
+type HoursChartProps = { drivers: DriverRow[]; openId: string; onOpen: (id: string) => void };
 
-/** A line per driver: hours driven, hours to get home, and hours past the legal limit. A line opens the day of its driver. */
+/** A line per driver: hours driven, hours to get home, and hours past the legal limit. A press shows the driver beside the chart. */
 export function HoursChart({ drivers, openId, onOpen }: HoursChartProps) {
   return (
     <section className="hours">
@@ -23,12 +22,7 @@ export function HoursChart({ drivers, openId, onOpen }: HoursChartProps) {
       <div className="hours-axis" aria-hidden="true">
         <span className="hours-scale">{MARKS.map((hour) => <span key={hour} style={{ left: share(hour * 60) }}>{hour * 60 === LIMITS.driving ? `${hour} h, limit` : `${hour} h`}</span>)}</span>
       </div>
-      {drivers.map((driver) => (
-        <div key={driver.id} className="hours-driver" data-open={driver.id === openId || undefined}>
-          <HoursRow driver={driver} isOpen={driver.id === openId} onOpen={onOpen} />
-          {driver.id === openId && <DriverDetails driver={driver} />}
-        </div>
-      ))}
+      {drivers.map((driver) => <HoursRow key={driver.id} driver={driver} isOpen={driver.id === openId} onOpen={onOpen} />)}
     </section>
   );
 }
@@ -40,7 +34,7 @@ function HoursRow({ driver: { id, name, truckId, place, day, home }, isOpen, onO
   const legal = Math.min(needed, day.drivingLeft);
   const short = needed - legal;
   return (
-    <button className="hours-row" aria-expanded={isOpen} onClick={() => onOpen(id)}>
+    <button className="hours-row" aria-pressed={isOpen} onClick={() => onOpen(id)}>
       <span className="hours-name"><b>{name}</b><small>{home ? `${truckId}, near ${placeName(place)}` : `Truck ${truckId}`}</small></span>
       <span className="hours-track">
         <i data-kind="allowed" style={{ width: strokes(quarters(day.driven + day.drivingLeft)) }} />

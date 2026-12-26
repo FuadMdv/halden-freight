@@ -1,13 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { shortDate } from "@/lib/clock";
+import dynamic from "next/dynamic";
+import { useMemo, useState } from "react";
+import { NOW, shortDate } from "@/lib/clock";
 import type { Lane } from "@/lib/lanes";
 import { dollars, signed } from "@/lib/money";
 import { placeName } from "@/lib/places";
+import { oneWay } from "@/lib/route";
 import type { LaneMonth } from "@/server/views";
 import { PageHead } from "../ui";
 import { LaneChart } from "./LaneChart";
+
+// The map library needs a browser.
+const LaneMap = dynamic(() => import("./LaneMap").then((m) => m.LaneMap), { ssr: false });
 
 export const laneId = ({ from, to }: Lane) => `${from}-${to}`;
 const laneName = ({ from, to }: Lane) => `${placeName(from)} to ${placeName(to)}`;
@@ -41,10 +46,14 @@ export function LanesScreen({ months }: { months: LaneMonth[] }) {
   );
 }
 
+/** The chosen lane on the map, and every trip we made on it. */
 function LaneDetails({ lane }: { lane: Lane }) {
+  const { from, to } = lane;
+  const way = useMemo(() => oneWay(from, to, NOW), [from, to]);
   return (
-    <section className="lane">
-      <h2>{laneName(lane)}</h2>
+    <section className="lane" aria-label={laneName(lane)}>
+      <div className="stage"><LaneMap legs={way.legs} stops={way.stops} /></div>
+      <h2>{laneName(lane)}, {way.legs[0].route.miles} miles</h2>
       <table className="table">
         <thead><tr><th>Trip</th><th className="num">Paid</th><th className="num">Earned</th></tr></thead>
         <tbody>

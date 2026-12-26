@@ -16,12 +16,12 @@ const PHONE_SPACE: ClearSpace = { top: 52, right: 60, bottom: 120, left: 60 };
 /** Puts a pin on a place. Pins are ordinary elements over the map, so they are drawn again when it moves. */
 export type PlaceOnMap = (id: PlaceId) => CSSProperties;
 
-type RoadMapProps = { legs: Leg[]; stops: Stop[]; /** Other ways to compare with, in gray. The map stays wide enough for all of them. */ others?: Leg[]; clear: ClearSpace; canZoom?: boolean; /** Where the truck is drawn. The start of the way if left out. */ truckAt?: PlaceId; children: (place: PlaceOnMap) => ReactNode };
+type RoadMapProps = { legs: Leg[]; stops: Stop[]; /** Other ways to compare with, in gray. The map stays wide enough for all of them. */ others?: Leg[]; clear: ClearSpace; canZoom?: boolean; /** Where the truck is drawn. The start of the way if left out. */ truckAt?: PlaceId; /** Only a way between two docks, without the yard and without a truck on it. */ isLane?: boolean; children?: (place: PlaceOnMap) => ReactNode };
 
 const NONE: Leg[] = [];
 
 /** One way on a real map: blue with a load, dashed without, with its docks and the yard. */
-export function RoadMap({ legs, stops, others = NONE, clear, canZoom, truckAt, children }: RoadMapProps) {
+export function RoadMap({ legs, stops, others = NONE, clear, canZoom, truckAt, isLane, children }: RoadMapProps) {
   const { box, map, place } = useLiveMap();
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export function RoadMap({ legs, stops, others = NONE, clear, canZoom, truckAt, c
   // A stop right next to the yard has its words below, because the yard has them above.
   const isBesideYard = (id: PlaceId) => id !== YARD && Math.abs(PLACES[id].lat - PLACES[YARD].lat) < 1 && Math.abs(PLACES[id].lon - PLACES[YARD].lon) < 2;
   const label = (id: PlaceId, what: string, icon: ReactNode) => (
-    <span key={what} className="pin pin-stop" data-above={(isAboveTruck(id) && !isBesideYard(id)) || undefined} data-under-truck={id === start || undefined} style={place(id)}>
+    <span key={what} className="pin pin-stop" data-above={(isAboveTruck(id) && !isBesideYard(id)) || undefined} data-under-truck={(id === start && !isLane) || undefined} style={place(id)}>
       <i />
       <span className="pin-label"><i>{icon}</i><span><b>{placeName(id)}</b><small>{what}</small></span></span>
     </span>
@@ -66,9 +66,9 @@ export function RoadMap({ legs, stops, others = NONE, clear, canZoom, truckAt, c
       <div className="road-map-canvas" ref={box} />
       {map && (
         <>
-          {label(YARD, "Home", <Warehouse />)}
+          {!isLane && label(YARD, "Home", <Warehouse />)}
           {docks(stops).map(({ kind, place: at }) => label(at, kind === "pickup" ? "Pickup" : "Delivery", kind === "pickup" ? <ArrowUp /> : <ArrowDown />))}
-          {children(place)}
+          {children?.(place)}
           {canZoom && <div className="map-zoom">
             <button type="button" onClick={() => map.zoomIn()} aria-label="Zoom in"><Plus /></button>
             <button type="button" onClick={() => map.zoomOut()} aria-label="Zoom out"><Minus /></button>

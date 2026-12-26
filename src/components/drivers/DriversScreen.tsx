@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { DriverRow } from "@/server/views";
 import { PageHead } from "../ui";
+import { DriverDetails } from "./DriverDetails";
 import { HoursChart } from "./HoursChart";
 
 /** Who can still get home today? */
@@ -11,7 +12,8 @@ export function DriversScreen({ drivers }: { drivers: DriverRow[] }) {
   const atYard = drivers.filter((d) => !d.home);
   const [isYardOpen, setYardOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-
+  const listed = isYardOpen ? atYard : onRoad;
+  const open = listed.find((d) => d.id === openId) ?? listed[0];
   const short = onRoad.filter((d) => d.home?.needsRest).length;
 
   return (
@@ -24,7 +26,10 @@ export function DriversScreen({ drivers }: { drivers: DriverRow[] }) {
           <button aria-pressed={isYardOpen} onClick={() => setYardOpen(true)}>{atYard.length} at the yard</button>
         </div>
       </PageHead>
-      <HoursChart drivers={isYardOpen ? atYard : onRoad} openId={openId} onOpen={(id) => setOpenId(id === openId ? null : id)} />
+      <div className="drivers">
+        <HoursChart drivers={listed} openId={open.id} onOpen={setOpenId} />
+        <DriverDetails driver={open} />
+      </div>
     </>
   );
 }

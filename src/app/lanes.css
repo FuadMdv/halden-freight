@@ -1,7 +1,9 @@
 /* Lanes: a column for every lane, and the trips of the chosen one beside them. */
 
-.lanes { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 56px; }
-.lane .table { margin-top: 18px; }
+.lanes { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; }
+.lane { display: flex; flex-direction: column; }
+.lane .stage { flex: 1; min-height: 320px; margin-bottom: 22px; border-radius: 18px; }
+.lane .table { margin-top: 14px; }
 
 .lane-chart { display: flex; flex-direction: column; }
 .lane-legend { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; color: var(--ink-2); }
@@ -33,9 +35,12 @@ button:is(:hover, :focus-visible, [aria-pressed="true"]) .lane-tip { opacity: 1;
 
 @media (max-width: 1100px) {
   .lanes { grid-template-columns: minmax(0, 1fr); }
+  .lane .stage { flex: none; height: 390px; }
 }
 
 @media (max-width: 860px) {
+  .lane .stage { height: 300px; }
+  .lane .road-map { height: 100%; }
   /* The columns lie down: a line for each lane, with its figure at the end. */
   .lane-plot { flex-direction: column; margin-top: 12px; padding: 0; }
   .lane-plot button { flex: none; display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 13px 0; font-size: 16px; text-align: left; }
