@@ -41,6 +41,11 @@ export const fullDate = show({ weekday: "long", month: "long", day: "numeric" })
 export const monthOf = show({ month: "long" });
 export const shortDate = show({ month: "short", day: "numeric" });
 
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** The Monday of the same week, at the same hour. */
+export const mondayOf = (instant: Instant): Instant => instant - WEEKDAYS.indexOf(weekday(instant)) * 24 * HOUR;
+
 /** "9:10 PM" today, "Thu 10:52 AM" on any other day. */
 export function when(instant: Instant) {
   return shortDate(instant) === shortDate(NOW) ? timeOfDay(instant) : `${weekday(instant)} ${timeOfDay(instant)}`;

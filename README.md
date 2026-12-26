@@ -15,15 +15,15 @@ The company, people, brokers and prices are made up. Road miles and coordinates 
 | Screen | What it is for |
 | --- | --- |
 | Today `/` | Every truck on a live map. Pick one to see its trip and its money, read the broker's email, and book the load home. |
-| Return loads `/loads` | Every load one truck could take, best profit first. The ones it cannot take say why. |
+| Return loads `/loads` | Every load one truck could take, all ways home on one map, best profit first. The ones it cannot take say why. |
 | One load `/loads/[id]` | The full bill of the trip next to going home empty and the best earner, with the route on a live map. Booking happens here. |
 | Broker email `/loads/email` | Paste an email, check what the AI read, add the load. It can also be typed in by hand. |
 | Drivers `/drivers` | Hours driven, hours needed to get home, and the legal limit for each driver. |
 | Trips `/trips` | Every load of the week by day: on the road, no signed paper, ready to invoice. Loads booked today join the list. |
 | One trip `/trips/[id]` | Time at the dock, the signed paper, and the invoice with pay for a long wait. |
-| Invoices `/invoices` | What is unpaid and what is late, by customer. An invoice has a reminder letter to copy. |
+| Invoices `/invoices` | The unpaid invoices, piled by the week the money comes, and what each customer owes. An invoice has a reminder letter to copy. |
 | Lanes `/lanes` | Lanes ranked by what we earned on them, with the pay next to it. |
-| Costs `/costs` | Diesel, driver pay, wear, a night out. Shows what a change does to today's loads before it is saved. |
+| Costs `/costs` | Diesel prices on the map, driver pay, wear, a night out. Shows what a change does to today's loads before it is saved. |
 | My trip `/my-trip` | The driver's own plan step by step, hours and route, and the signed paper of the last load. No money. |
 
 Three people can be chosen in the menu. The operations manager does everything. The dispatcher books loads but cannot change costs. The dispatcher can invoice, but the manager marks payments and decides about damaged loads. The driver sees only their own trip.

@@ -1,6 +1,7 @@
 "use client";
 
 import { Save } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FUEL_AREAS, type FuelArea } from "@/lib/places";
@@ -10,6 +11,9 @@ import { PageHead } from "../ui";
 import { useSend } from "../useSend";
 import { BestLoads } from "./BestLoads";
 import { MileCost } from "./MileCost";
+
+// The map library needs a browser.
+const FuelMap = dynamic(() => import("./FuelMap").then((m) => m.FuelMap), { ssr: false, loading: () => <div className="stage fuel-map" /> });
 
 type Draft = Record<FuelArea | "driverPerMile" | "wearPerMile" | "nightOut", string>;
 
@@ -74,13 +78,15 @@ export function CostsScreen({ costs, work, canChange }: CostsScreenProps) {
         {canChange && <button className="btn btn-primary" disabled={!isChanged || isSending}><Save /> Save costs</button>}
       </PageHead>
       {error && <p className="bad" role="alert">{error}</p>}
-      <MileCost saved={costs} draft={preview} />
-      <section>
+      <div className="costs-map">
         <h2>Diesel, a gallon</h2>
-        <div className="price-list">{FUEL_AREAS.map((area) => input(area, area))}</div>
-      </section>
-      <div className="price-list">{RATES.map(([key, label]) => input(key, label))}</div>
-      {isChanged && <BestLoads work={work} saved={costs} draft={preview} />}
+        <FuelMap>{(area) => input(area, area)}</FuelMap>
+      </div>
+      <div className="costs-mile">
+        <MileCost saved={costs} draft={preview} />
+        <div className="price-list">{RATES.map(([key, label]) => input(key, label))}</div>
+        <BestLoads work={work} saved={costs} draft={preview} isChanged={isChanged} />
+      </div>
     </form>
   );
 }

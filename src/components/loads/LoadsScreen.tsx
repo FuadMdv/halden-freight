@@ -4,7 +4,7 @@ import { placeName } from "@/lib/places";
 import type { LoadsView } from "@/server/views";
 import { TruckMark } from "../marks";
 import { PageHead } from "../ui";
-import { OffersTable } from "./OffersTable";
+import { OffersBoard } from "./OffersBoard";
 
 /** Which load should this truck take? */
 export function LoadsScreen({ view }: { view: LoadsView }) {
@@ -23,7 +23,7 @@ export function LoadsScreen({ view }: { view: LoadsView }) {
         </nav>
         <Link className="btn btn-primary" href={`/loads/email?truck=${truckId}`}><Mail /> Read an email</Link>
       </PageHead>
-      <OffersTable truckId={truckId} plans={comparison.plans} empty={comparison.empty} bookedId={booking?.offerId ?? null} mailIds={mails.map((mail) => mail.offer.id)} />
+      {comparison.plans.length > 0 ? <OffersBoard key={truckId} truckId={truckId} plans={comparison.plans} empty={comparison.empty} bookedId={booking?.offerId ?? null} mailIds={mails.map((mail) => mail.offer.id)} /> : <p className="quiet">No broker offers a load near this truck right now.</p>}
     </>
   );
 }

@@ -1,21 +1,23 @@
-/* Return loads: the list, one load, and the email reader. */
+/* Return loads: the map of all loads, one load, and the email reader. */
 
-/* ---------- The list ---------- */
+/* ---------- All ways home ---------- */
 
-.loads-table { table-layout: fixed; }
-.loads-table th:first-child { width: 30%; }
-.loads-table th:last-child { width: 26%; }
-.loads-share { display: inline-block; width: calc(var(--share) * 110px); height: 8px; margin-right: 14px; border-radius: 2px; background: var(--context); }
-.loads-table td { padding: 18px 0; }
-.loads-table td small { display: block; }
-.loads-table td b { font-size: 20px; letter-spacing: -0.01em; }
-.loads-row { position: relative; cursor: pointer; }
-.loads-row:hover { background: var(--soft); }
-.loads-row a { font-weight: 500; text-decoration: none; }
-/* The link covers its row, so the whole row opens the load. */
-.loads-row a::after { content: ""; position: absolute; inset: 0; }
-.loads-row a:focus-visible { outline: 0; }
-.loads-row a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
+.offers { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 26px; }
+.offers .stage { min-height: 560px; border-radius: 18px; }
+.offer { border-top: 1px solid var(--line); }
+.offer:first-child, .offer[data-chosen], .offer[data-chosen] + .offer { border-color: transparent; }
+.offer[data-chosen] { border-radius: 16px; background: var(--signal); }
+.offer > button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; width: 100%; padding: 14px 16px; border: 0; border-radius: 16px; background: none; line-height: 1.35; text-align: left; }
+.offer:not([data-chosen]) > button:hover { background: #f3f3f1; }
+.offer > button > :nth-child(even) { text-align: right; }
+.offer strong { font-size: 20px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; }
+.offer[data-chosen] :is(small, strong, .bad) { color: var(--ink); }
+.offer[data-chosen] strong { font-size: 30px; }
+.offer > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 16px 16px; }
+.offer p { line-height: 1.35; }
+.offer p small { display: block; margin-top: 2px; }
+.offer-blocked { display: flex; justify-content: space-between; gap: 14px; padding: 14px 16px; border-top: 1px solid var(--line); color: var(--ink-3); }
+.offer-blocked b { font-weight: 400; white-space: nowrap; }
 
 /* ---------- One load ---------- */
 
@@ -57,19 +59,11 @@
 .visit > :first-child { grid-column: 1 / -1; }
 
 @media (max-width: 1100px) {
-  .load, .email { grid-template-columns: minmax(0, 1fr); }
+  .load, .email, .offers { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 860px) {
-  /* Each row becomes a small block: the load and its profit on top, the other facts below with their names. */
-  .loads-table thead, .loads-share { display: none; }
-  .loads-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 16px 0; border-top: 1px solid var(--line); }
-  .loads-table td { padding: 0; border: 0; }
-  .loads-table [data-label] { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; color: var(--ink-2); }
-  .loads-table [data-label]::before { content: attr(data-label); }
-  .loads-table [data-label] small { width: 100%; }
-  .loads-table .loads-row > :last-child { grid-area: 1 / 2; }
-  .loads-table .loads-reason { grid-column: 1 / -1; white-space: normal; }
+  .offers .stage { height: 390px; min-height: 0; border-radius: 14px; }
 
   .load-way .stage { flex: none; min-height: 390px; }
   .ledger th, .ledger td { padding-inline: 5px; font-size: 15px; line-height: 1.25; white-space: normal; }

@@ -14,6 +14,6 @@
 
 **The gain is always worked out again.** Bookings store which load and which truck, not the gain. If diesel changes, every screen follows. Closed trips are different: they keep the gain of their own month.
 
-**The map shows one route and little else.** Streets stay pale and only large cities have names. A road with a load is a blue line, an empty one is dashed. Only the stops of the open trip have labels of ours.
+**The map of a trip shows one route and little else.** Streets stay pale and only large cities have names. A road with a load is a blue line, an empty one is dashed. Only the stops of the open trip have labels of ours. On the return loads page the other ways home stay gray until one is chosen.
 
 **The clock stands still.** Every figure can be checked again tomorrow. The cost is that trucks do not move.

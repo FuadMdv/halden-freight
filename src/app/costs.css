@@ -1,6 +1,16 @@
-/* Costs: one mile cut into cents, the prices behind it, and what they do to today's loads. */
+/* Costs: the diesel prices on the map, one mile cut by what it is spent on, and what that does to today's loads. */
 
-.costs { display: flex; flex-direction: column; gap: 36px; }
+.costs { flex: 1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 28px 36px; }
+.costs > :is(.page-head, .bad) { grid-column: 1 / -1; }
+.costs-map { display: flex; flex-direction: column; gap: 14px; }
+.costs-mile { display: flex; flex-direction: column; justify-content: space-between; gap: 30px; }
+
+.fuel-map { flex: 1; min-height: 540px; border-radius: 18px; }
+/* A price stands on its city, with the area above it. */
+.fuel-price { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.fuel-price .field-label { position: absolute; width: 142px; gap: 5px; padding: 9px 10px 10px; border-radius: 15px; background: var(--paper); box-shadow: 0 4px 18px rgb(0 0 0 / 0.1); font-size: 14px; line-height: 1.25; transform: translate(-50%, -50%); }
+.fuel-price .field { height: 40px; border-radius: 9px; font-size: 18px; font-weight: 500; color: var(--ink); }
+.fuel-price .price::before { top: 7px; font-size: 18px; }
 .mile-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .mile-head b { font-size: 44px; line-height: 1.1; letter-spacing: -0.03em; }
 .costs [data-part] { --tone: #b3b6bd; }
@@ -10,32 +20,36 @@
 /* The whole mile as one bar, cut by what it is spent on. */
 .mile-cents { display: flex; gap: 3px; height: 72px; margin-top: 24px; }
 .mile-cents i { flex-basis: 0; border-radius: 6px; background: var(--tone); }
-.mile-parts { display: flex; margin-top: 12px; }
-.mile-parts div { flex: var(--part) 1 0; display: flex; gap: 0 10px; min-width: 0; white-space: nowrap; }
+.mile-parts { display: flex; justify-content: space-between; margin-top: 12px; }
+.mile-parts div { display: flex; gap: 0 10px; white-space: nowrap; }
 .mile-parts dt { color: var(--ink-2); }
 .mile-parts dt::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 9px; border-radius: 3px; background: var(--tone); }
 .mile-parts dd { font-weight: 500; }
 
-.price-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 22px 20px; }
-.costs h2 + .price-list { margin-top: 14px; }
+.price-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 22px 20px; }
 .price { position: relative; }
 .price::before { content: "$"; position: absolute; left: 15px; top: 11px; color: var(--ink-3); }
 .price .field { padding-left: 32px; }
 
-.best-loads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 14px; }
+.best-loads { margin-top: 8px; }
+.best-loads li { display: flex; align-items: center; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); line-height: 1.3; }
+.best-loads li:last-child { border: 0; }
+.best-loads span { flex: 1; }
 .best-loads small { display: block; }
-.best-loads b { margin-right: 8px; font-size: 24px; letter-spacing: -0.02em; }
+.best-loads b { font-size: 20px; letter-spacing: -0.02em; text-align: right; }
+.best-loads b small { letter-spacing: 0; }
 
 @media (max-width: 1100px) {
-  .price-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .costs { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 860px) {
   .price-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* A cent is too thin to see here, so the parts are solid. */
-  .mile-cents { height: 72px; }
-  .mile-cents i { left: 0; }
-  .best-loads { grid-template-columns: minmax(0, 1fr); }
-  .mile-parts { justify-content: space-between; }
-  .mile-parts div { flex: none; display: block; }
+  .mile-parts div { display: block; }
+  /* Six prices do not fit on a small map, so they become a list. */
+  .fuel-map { min-height: 0; border-radius: 0; }
+  .fuel-map .road-map { position: static; overflow: visible; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; height: auto; }
+  .fuel-map .road-map-canvas { display: none; }
+  .fuel-price { position: static; width: auto; height: auto; transform: none !important; }
+  .fuel-price .field-label { position: static; width: auto; height: 100%; align-content: space-between; padding: 0; box-shadow: none; transform: none; }
 }

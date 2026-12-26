@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
-import { shortDate } from "@/lib/clock";
+import { useState } from "react";
+import { mondayOf, NOW, shortDate, type Instant } from "@/lib/clock";
 import { plural, type Debt } from "@/lib/haul";
 import { dollars } from "@/lib/money";
 import { placeName } from "@/lib/places";
@@ -13,64 +13,77 @@ import { PageHead } from "../ui";
 export function InvoicesScreen({ view: { open, paid, debts, owed, late } }: { view: InvoicesView }) {
   const [isPaidOpen, setPaidOpen] = useState(false);
   const [customer, setCustomer] = useState<string | null>(null);
-  const rows = (isPaidOpen ? paid : open).filter((i) => !customer || i.customer === customer);
+  const ofCustomer = (rows: InvoiceRow[]) => rows.filter((i) => !customer || i.customer === customer);
 
   return (
     <>
       <PageHead title={late ? `${dollars(late)} is late` : "Nobody is late"} note={`${dollars(owed)} is owed to us in total. Customers have 30 days to pay.`}>
         <div className="tabs">
           <button aria-pressed={!isPaidOpen} onClick={() => setPaidOpen(false)}>Unpaid {open.length}</button>
-          <button aria-pressed={isPaidOpen} onClick={() => setPaidOpen(true)}>Paid {paid.length}</button>
+          <button aria-pressed={isPaidOpen} onClick={() => { setPaidOpen(true); setCustomer(null); }}>Paid {paid.length}</button>
         </div>
       </PageHead>
-      <div className="invoices">
-        <section>
-          <div className="invoices-title">
-            <h2>{customer ?? "All customers"}</h2>
-            {customer && <button className="text-button" onClick={() => setCustomer(null)}>Show all</button>}
-          </div>
-          {rows.length ? (
-            <table className="table invoices-table">
-              <thead><tr><th>Invoice</th><th>Load</th><th>{isPaidOpen ? "Paid" : "Due"}</th><th className="num">Total</th></tr></thead>
-              <tbody>{rows.map((invoice) => <Row key={invoice.number} invoice={invoice} />)}</tbody>
-            </table>
-          ) : <p className="quiet">Nothing here.</p>}
-        </section>
-        <Debts debts={debts} chosen={customer} onChoose={(name) => setCustomer(name === customer ? null : name)} />
-      </div>
+      {isPaidOpen ? (
+        <Piles piles={pilesOf(ofCustomer(paid), (i) => i.paidAt!, "Paid ")} />
+      ) : (
+        <>
+          <Debts debts={debts} chosen={customer} onChoose={(name) => setCustomer(name === customer ? null : name)} />
+          <Piles piles={[{ title: "Late", rows: ofCustomer(open).filter(isLate) }, ...pilesOf(ofCustomer(open).filter((i) => !isLate(i)), (i) => i.dueAt, "Due ")]} />
+        </>
+      )}
     </>
   );
 }
 
-function Row({ invoice: { number, customer, from, to, total, dueAt, paidAt, daysLate, remindedAt } }: { invoice: InvoiceRow }) {
+const isLate = ({ daysLate }: InvoiceRow) => daysLate > 0;
+
+type Pile = { title: string; rows: InvoiceRow[] };
+
+/** One pile for each week, in the order the invoices came. */
+function pilesOf(rows: InvoiceRow[], dayOf: (invoice: InvoiceRow) => Instant, word: string): Pile[] {
+  const weeks = Map.groupBy(rows, (invoice) => shortDate(mondayOf(dayOf(invoice))));
+  return [...weeks].map(([monday, ofWeek]) => {
+    const isThisWeek = monday === shortDate(mondayOf(NOW));
+    return { title: isThisWeek ? `${word}this week` : `${word}week of ${monday}`, rows: ofWeek };
+  });
+}
+
+/** Invoices as papers, piled by the week the money comes. */
+function Piles({ piles }: { piles: Pile[] }) {
   return (
-    <tr className="loads-row">
-      <td><Link href={`/invoices/${number}`}>{number}</Link><small>{customer}</small></td>
-      <td data-label="Load">{placeName(from)} to {placeName(to)}</td>
-      <td data-label={paidAt ? "Paid" : "Due"}>
-        {shortDate(paidAt ?? dueAt)}
-        {daysLate > 0 && <small className="bad">{plural(daysLate, "day")} late{remindedAt && ", reminded"}</small>}
-      </td>
-      <td className="num">{dollars(total)}</td>
-    </tr>
+    <div className="piles">
+      {piles.filter(({ rows }) => rows.length > 0).map(({ title, rows }) => (
+        <section key={title}>
+          <h2 className={title === "Late" ? "bad" : undefined}>{title}<span>{dollars(rows.reduce((sum, i) => sum + i.total, 0))}</span></h2>
+          <ul>{rows.map((invoice) => <li key={invoice.number}><Paper invoice={invoice} /></li>)}</ul>
+        </section>
+      ))}
+    </div>
   );
 }
 
-/** One bar for each customer. The red part should have been paid by now. */
-function Debts({ debts, chosen, onChoose }: { debts: Debt[]; chosen: string | null; onChoose: (customer: string) => void }) {
-  const most = Math.max(...debts.map((d) => d.owed));
-  const width = (amount: number) => ({ "--size": `${(amount / most) * 100}%` }) as CSSProperties;
+function Paper({ invoice: { number, customer, from, to, total, dueAt, paidAt, daysLate, remindedAt } }: { invoice: InvoiceRow }) {
   return (
-    <section className="debts">
-      <h2>Who owes us</h2>
-      <p className="debts-legend"><span data-kind="late">Late</span><span data-kind="open">Not due yet</span></p>
+    <Link className="paper" href={`/invoices/${number}`}>
+      <small>{number}</small><small>{shortDate(paidAt ?? dueAt)}</small>
+      <b>{customer}</b>
+      <span>{placeName(from)} to {placeName(to)}</span>
+      <strong>{dollars(total)}</strong>
+      {daysLate > 0 && <em className="bad">{plural(daysLate, "day")}{remindedAt && ", reminded"}</em>}
+    </Link>
+  );
+}
+
+/** What each customer owes. A click leaves only their invoices. */
+function Debts({ debts, chosen, onChoose }: { debts: Debt[]; chosen: string | null; onChoose: (customer: string) => void }) {
+  if (!debts.length) return <p className="quiet">Everything is paid.</p>;
+  return (
+    <div className="debts" role="group" aria-label="Customers who owe us">
       {debts.map(({ customer, owed, late }) => (
         <button key={customer} aria-pressed={customer === chosen} onClick={() => onChoose(customer)}>
-          <span>{customer}</span><b>{dollars(owed)}</b>
-          <span className="debts-bar">{late > 0 && <i data-kind="late" style={width(late)} />}{owed > late && <i data-kind="open" style={width(owed - late)} />}</span>
+          <span>{customer}</span><b>{dollars(owed)}</b><small className={late ? "bad" : undefined}>{late ? `${dollars(late)} late` : "On time"}</small>
         </button>
       ))}
-      {!debts.length && <p className="quiet">Everything is paid.</p>}
-    </section>
+    </div>
   );
 }

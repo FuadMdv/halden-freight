@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { perMile } from "@/lib/money";
 import { FUEL_AREAS } from "@/lib/places";
 import type { CostBook } from "@/lib/trip";
@@ -17,7 +17,7 @@ function centsOfMile({ diesel, rates }: CostBook, isLoaded: boolean) {
 
 const PARTS = [["driver", "Driver"], ["diesel", "Diesel"], ["wear", "Truck wear"]] as const;
 
-/** One mile, cent by cent: a stroke is a cent. */
+/** One mile, cut by what it is spent on. */
 export function MileCost({ saved, draft }: { saved: CostBook; draft: CostBook }) {
   const [isLoaded, setLoaded] = useState(true);
   const mile = centsOfMile(draft, isLoaded);
@@ -31,11 +31,11 @@ export function MileCost({ saved, draft }: { saved: CostBook; draft: CostBook })
           <button type="button" aria-pressed={!isLoaded} onClick={() => setLoaded(false)}>Empty</button>
         </div>
       </div>
-      <div className="mile-cents" style={{ "--cents": mile.total } as CSSProperties} aria-hidden="true">
+      <div className="mile-cents" aria-hidden="true">
         {PARTS.map(([part]) => <i key={part} data-part={part} style={{ flexGrow: mile[part] }} />)}
       </div>
       <dl className="mile-parts">
-        {PARTS.map(([part, name]) => <div key={part} style={{ "--part": mile[part] } as CSSProperties}><dt data-part={part}>{name}</dt><dd>{perMile(mile[part] / 100)}</dd></div>)}
+        {PARTS.map(([part, name]) => <div key={part}><dt data-part={part}>{name}</dt><dd>{perMile(mile[part] / 100)}</dd></div>)}
       </dl>
     </section>
   );
