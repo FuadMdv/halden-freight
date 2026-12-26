@@ -4,6 +4,8 @@ import { ArrowLeft, Check, Undo2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { timeOfDay, when } from "@/lib/clock";
+import { plural } from "@/lib/haul";
+import { dollars } from "@/lib/money";
 import { placeName } from "@/lib/places";
 import type { Offer, TimeWindow } from "@/lib/trip";
 import type { LoadView } from "@/server/views";
@@ -15,7 +17,7 @@ import { ledgerColumns, TripLedger } from "./TripLedger";
 const TripMap = dynamic(() => import("../map/TripMap").then((m) => m.TripMap), { ssr: false });
 
 /** One way home: what it really earns next to the other choices, and where it goes. */
-export function LoadScreen({ loads, plan, mail }: LoadView) {
+export function LoadScreen({ loads, plan, mail, debt }: LoadView) {
   const { truckId, comparison, booking } = loads;
   const { book, cancel, error, isSending } = useBooking();
   const trip = plan?.trip ?? comparison.empty;
@@ -29,6 +31,12 @@ export function LoadScreen({ loads, plan, mail }: LoadView) {
         {!booking && plan && <button className="btn btn-primary" onClick={() => book(truckId, plan.offer.id, mail)} disabled={isSending}><Check /> Book this load</button>}
       </PageHead>
       {error && <p className="bad" role="alert">{error}</p>}
+      {debt && debt.late > 0 && (
+        <p>
+          <span className="bad">{debt.customer} is late with {dollars(debt.late)}, the oldest invoice by {plural(debt.daysLate, "day")}.</span>{" "}
+          <Link href="/invoices">See the invoices</Link>
+        </p>
+      )}
       <div className="load">
         <TripLedger truckId={truckId} columns={ledgerColumns(comparison, plan)} chosen={plan?.offer.id ?? null} />
         <section className="load-way">

@@ -1,11 +1,14 @@
 import { costBook } from "@/data/costs";
 import { drivers } from "@/data/drivers";
+import { hauls } from "@/data/hauls";
+import { invoices } from "@/data/invoices";
 import { offers } from "@/data/offers";
 import { pastTrips } from "@/data/pastTrips";
 import { people } from "@/data/people";
 import { trucks } from "@/data/trucks";
 import type { Instant } from "@/lib/clock";
 import type { Driver, Truck } from "@/lib/fleet";
+import type { Haul, Invoice } from "@/lib/haul";
 import type { PastTrip } from "@/lib/lanes";
 import { database, postgresState, sharedStore } from "@/lib/shared-state";
 import type { CostBook, Offer } from "@/lib/trip";
@@ -13,6 +16,9 @@ import type { CostBook, Offer } from "@/lib/trip";
 export type Role = "manager" | "dispatcher" | "driver";
 export type Person = { id: string; name: string; role: Role; driverId: string | null };
 export type Booking = { id: string; offerId: string; truckId: string; bookedBy: string; bookedAt: Instant };
+
+/** This week's trips and every invoice. They change together. */
+export type Books = { hauls: Haul[]; invoices: Invoice[] };
 
 /** All data goes through here. For a real company the same methods work on the tables in supabase/migrations. */
 export interface Store {
@@ -28,9 +34,12 @@ export interface Store {
   costs(): Promise<CostBook>;
   saveCosts(costs: CostBook): Promise<void>;
   pastTrips(): Promise<PastTrip[]>;
+  books(): Promise<Books>;
+  /** Opens the books for one change. An error thrown inside saves nothing. */
+  changeBooks<T>(change: (books: Books) => T): Promise<T>;
 }
 
-const seed = () => ({ offers: [...offers], bookings: [] as Booking[], costs: structuredClone(costBook), lastNumber: 4200 });
+const seed = () => ({ offers: [...offers], bookings: [] as Booking[], costs: structuredClone(costBook), lastNumber: 4200, books: structuredClone<Books>({ hauls, invoices }) });
 
 export function createMemoryStore(state = seed()): Store {
   const nextNumber = () => (state.lastNumber += 1);
@@ -62,13 +71,20 @@ export function createMemoryStore(state = seed()): Store {
       state.costs = costs;
     },
     pastTrips: async () => pastTrips,
+    books: async () => state.books,
+    changeBooks: async (change) => {
+      const draft = structuredClone(state.books);
+      const result = change(draft);
+      state.books = draft;
+      return result;
+    },
   };
 }
 
 function openStore(): Store {
   const db = database();
   if (!db) return createMemoryStore();
-  return sharedStore(postgresState(db, seed), createMemoryStore, ["people", "trucks", "drivers", "offers", "bookings", "costs", "pastTrips"]);
+  return sharedStore(postgresState(db, seed), createMemoryStore, ["people", "trucks", "drivers", "offers", "bookings", "costs", "pastTrips", "books"]);
 }
 
 // Kept on globalThis, so pages and API routes share one copy and a hot reload does not lose bookings.

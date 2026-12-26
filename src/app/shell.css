@@ -43,7 +43,7 @@
   .phone-bar b { font-size: 18px; }
   .phone-bar .person { padding: 0; border-radius: 10px; }
   .phone-bar .person > :not(.side-tile):not(select) { display: none; }
-  .tabbar { position: fixed; inset: auto 0 0; z-index: 6; display: flex; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--dark); color: #b4b6bb; }
-  .tabbar .nav-item { flex: 1 1 auto; white-space: nowrap; flex-direction: column; justify-content: center; gap: 4px; height: 54px; padding: 0; font-size: 14px; line-height: 1.2; }
+  .tabbar { position: fixed; inset: auto 0 0; z-index: 6; display: flex; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--dark); color: #b4b6bb; overflow-x: auto; scrollbar-width: none; }
+  .tabbar .nav-item { flex: 1 0 auto; white-space: nowrap; flex-direction: column; justify-content: center; gap: 4px; height: 54px; padding: 0 4px; font-size: 14px; line-height: 1.2; }
   .tabbar .nav-item span { display: none; }
 }

@@ -1,4 +1,4 @@
-import { ChartNoAxesColumn, Fuel, Gauge, House, Route, Warehouse } from "lucide-react";
+import { ChartNoAxesColumn, FileText, Fuel, Gauge, House, Receipt, Route, Warehouse } from "lucide-react";
 import { PersonSwitch } from "@/components/PersonSwitch";
 import { Shell, type NavItem } from "@/components/Shell";
 import { getStore } from "@/server/store";
@@ -10,6 +10,10 @@ const officeMenu = (waiting: number): NavItem[][] => [
     { href: "/", label: "Today", icon: <House /> },
     { href: "/loads", label: "Return loads", icon: <Route />, count: waiting },
     { href: "/drivers", label: "Drivers", icon: <Gauge /> },
+  ],
+  [
+    { href: "/trips", label: "Trips", icon: <FileText /> },
+    { href: "/invoices", label: "Invoices", icon: <Receipt /> },
   ],
   [
     { href: "/lanes", label: "Lanes", icon: <ChartNoAxesColumn /> },

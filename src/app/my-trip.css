@@ -16,6 +16,9 @@
 .plan [data-kind="drive"]:not(:last-child)::after { border-color: var(--accent); }
 .plan li:last-child { padding-bottom: 0; }
 
+.my-delivery { margin-bottom: 30px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.my-delivery .paper-form { margin-top: 18px; }
+
 .my-hours { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); }
 .my-hours summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
 .my-hours summary::-webkit-details-marker { display: none; }

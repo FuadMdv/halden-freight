@@ -1,8 +1,10 @@
 # Halden Freight
 
-Software for a made-up trucking company in Columbus, Ohio. It answers one question: a truck is empty and far from home, so which load should it take back?
+Software for a made-up trucking company in Columbus, Ohio. It starts with one question: a truck is empty and far from home, so which load should it take back?
 
 Load boards show the rate. The rate is not what the trip earns. This app takes off empty miles, fuel, driver pay, truck wear, nights out and the next load the truck would miss. Then it compares the result with driving home empty. The load with the highest rate is often not the one that earns the most.
+
+The same app then follows the load to the money: the signed delivery paper, the invoice, and who has not paid.
 
 The company, people, brokers and prices are made up. Road miles and coordinates are approximate.
 
@@ -17,11 +19,14 @@ The company, people, brokers and prices are made up. Road miles and coordinates 
 | One load `/loads/[id]` | The full bill of the trip next to going home empty and the best earner, with the route on a live map. Booking happens here. |
 | Broker email `/loads/email` | Paste an email, check what the AI read, add the load. It can also be typed in by hand. |
 | Drivers `/drivers` | Hours driven, hours needed to get home, and the legal limit for each driver. |
+| Trips `/trips` | Every load of the week by day: on the road, no signed paper, ready to invoice. Loads booked today join the list. |
+| One trip `/trips/[id]` | Time at the dock, the signed paper, and the invoice with pay for a long wait. |
+| Invoices `/invoices` | What is unpaid and what is late, by customer. An invoice has a reminder letter to copy. |
 | Lanes `/lanes` | Lanes ranked by what we earned on them, with the pay next to it. |
 | Costs `/costs` | Diesel, driver pay, wear, a night out. Shows what a change does to today's loads before it is saved. |
-| My trip `/my-trip` | The driver's own plan step by step, hours and route. No money. |
+| My trip `/my-trip` | The driver's own plan step by step, hours and route, and the signed paper of the last load. No money. |
 
-Three people can be chosen in the menu. The operations manager does everything. The dispatcher books loads but cannot change costs. The driver sees only their own trip.
+Three people can be chosen in the menu. The operations manager does everything. The dispatcher books loads but cannot change costs. The dispatcher can invoice, but the manager marks payments and decides about damaged loads. The driver sees only their own trip.
 
 ## Run it
 
@@ -37,7 +42,7 @@ Data is kept in memory and starts fresh when the server restarts. The clock alwa
 
 ## How it is built
 
-- `src/lib` holds the rules as plain functions: roads (`route.ts`), hours of service (`hours.ts`), the cost of a trip (`trip.ts`), ranking (`compare.ts`).
+- `src/lib` holds the rules as plain functions: roads (`route.ts`), hours of service (`hours.ts`), the cost of a trip (`trip.ts`), ranking (`compare.ts`), papers, waiting pay and late invoices (`haul.ts`).
 - `src/components/map` draws the map with MapLibre. Streets come from OpenFreeMap (OpenStreetMap data, credited on the map), so the map needs internet; without it the ground is blank and everything else works. The shape of each road was fetched once from OSRM with `scripts/fetch-road-shapes.ts` and is saved in the repo.
 - `src/server/store.ts` is the only way to the data. `supabase/migrations` has the same data as tables with row level security, tested with PGlite.
 - Pages and `GET` routes call the same functions in `src/server/views.ts`, so a figure cannot differ between them. Every change goes through an API route that checks the role and the input.
@@ -71,6 +76,8 @@ does without a key.
 
 - There is no real sign-in. A cookie says which made-up person is looking.
 - The company's own tables in `supabase/migrations` are tested, but `store.ts` does not use them yet.
-- No tolls, traffic or waiting pay. All driving is planned at 55 miles an hour.
+- Trips, papers and invoices of the demo are not in the company tables yet.
+- The signed paper is recorded as a name and a note. A photo of it cannot be added. The app does not send invoices or letters itself.
+- The profit of a load leaves out tolls, traffic and waiting pay. All driving is planned at 55 miles an hour.
 - Hours of service cover the 11-hour, 14-hour and 70-hour limits, the 30-minute break and the 10-hour rest. Split rests and the 34-hour restart are left out.
 - Booking only records the decision here. The dispatcher still calls the broker.

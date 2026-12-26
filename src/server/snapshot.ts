@@ -1,6 +1,6 @@
 import { NOW } from "@/lib/clock";
 import { compareLoads, type Comparison } from "@/lib/compare";
-import type { Driver, Truck } from "@/lib/fleet";
+import { arrivalFor, type Driver, type Truck } from "@/lib/fleet";
 import { clockFromLog, type DriverClock } from "@/lib/hours";
 import type { CostBook, Offer, RunnablePlan } from "@/lib/trip";
 import { getStore, type Booking } from "./store";
@@ -19,6 +19,10 @@ export async function snapshot(): Promise<Snapshot> {
 
 export const clockOf = (driver: Driver) => clockFromLog(driver.log, driver.weekBefore, NOW);
 export const driverOf = (truck: Truck, drivers: Driver[]) => drivers.find((d) => d.id === truck.driverId)!;
+
+/** When a truck on its way back reaches the yard. Null for any other truck. */
+export const arrivalOf = ({ status }: Truck, driver: Driver, { rates }: CostBook) =>
+  status.kind === "inbound" ? arrivalFor(status.near, clockOf(driver), rates) : null;
 
 export function emptyTrucks({ trucks, drivers }: Snapshot): EmptyTruckRow[] {
   return trucks

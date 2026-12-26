@@ -9,6 +9,7 @@ import "./drivers.css";
 import "./lanes.css";
 import "./costs.css";
 import "./my-trip.css";
+import "./hauls.css";
 
 export const metadata: Metadata = {
   title: { default: "Halden Freight", template: "%s | Halden Freight" },

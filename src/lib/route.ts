@@ -1,5 +1,7 @@
+import type { Instant } from "./clock";
 import type { PlaceId } from "./places";
 import { ROADS, type Road } from "./roads";
+import type { Leg, Stop } from "./trip";
 
 /** `reversed` means the road is driven from its `to` end. */
 export type Stretch = { road: Road; reversed: boolean };
@@ -34,4 +36,12 @@ export function findRoute(from: PlaceId, to: PlaceId, roads: Road[] = ROADS): Ro
     stretches.unshift(step.stretch!);
   }
   return { places, miles: end.miles, stretches };
+}
+
+/** One loaded way with a dock at each end, ready for the map. */
+export function oneWay(from: PlaceId, to: PlaceId, at: Instant): { legs: Leg[]; stops: Stop[] } {
+  return {
+    legs: [{ from, to, loaded: true, route: findRoute(from, to) }],
+    stops: [{ kind: "pickup", place: from, arrives: at, leaves: at }, { kind: "drop", place: to, arrives: at, leaves: at }],
+  };
 }

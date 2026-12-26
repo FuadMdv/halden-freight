@@ -3,10 +3,12 @@ import { monthOf, NOW, type Instant } from "@/lib/clock";
 import { assignLoads, EMPTY_WAY, type Comparison } from "@/lib/compare";
 import { arrivalFor, driverDay, isLateFor, type DriverDay } from "@/lib/fleet";
 import { summarizeLanes, type Lane } from "@/lib/lanes";
+import type { Debt } from "@/lib/haul";
 import type { DutyEntry, TimedEntry } from "@/lib/hours";
 import type { Dollars } from "@/lib/money";
 import type { PlaceId } from "@/lib/places";
 import type { EmptyTruck, Leg, NextOut, Offer, RunnablePlan, Stop, Trailer } from "@/lib/trip";
+import { debtOf, myDelivery, type MyDelivery } from "./haulViews";
 import { RequestError } from "./http";
 import { mailOf, snapshotWithInbox, type MailLoad } from "./inbox";
 import { clockOf, compareFor, driverOf, emptyTrucks, planOf, snapshot } from "./snapshot";
@@ -157,17 +159,17 @@ export async function loadsView(truckId?: string): Promise<LoadsView> {
   };
 }
 
-/** One way home for one truck. `plan` is null for driving home empty. */
-export type LoadView = { loads: LoadsView; plan: RunnablePlan | null; mail: MailLoad | null };
+/** One way home for one truck. `plan` is null for driving home empty. `debt` is what the broker still owes us. */
+export type LoadView = { loads: LoadsView; plan: RunnablePlan | null; mail: MailLoad | null; debt: Debt | null };
 
 export async function loadView(loadId: string, truckId?: string): Promise<LoadView> {
   const loads = await loadsView(truckId);
-  if (loadId === EMPTY_WAY) return { loads, plan: null, mail: null };
+  if (loadId === EMPTY_WAY) return { loads, plan: null, mail: null, debt: null };
   // A load from an email gets a new number when it is saved. Its old address keeps working.
   const offerId = loads.mails.find((mail) => mail.id === loadId)?.offer.id ?? loadId;
   const plan = planOf(loads.comparison, offerId);
   if (!plan) throw new RequestError(404, "This truck cannot take this load.");
-  return { loads, plan, mail: mailOf(loads.mails, plan) };
+  return { loads, plan, mail: mailOf(loads.mails, plan), debt: await debtOf(plan.offer.broker) };
 }
 
 /* ---------- Drivers ---------- */
@@ -237,6 +239,8 @@ export type MyTripView = {
   /** The way home, with the booked load on it or empty. There is no money in it. */
   way: { legs: Leg[]; stops: Stop[]; miles: number; timeline: TimedEntry[] };
   load: { broker: string; pounds: number; from: PlaceId; to: PlaceId } | null;
+  /** The last load this driver delivered, to send its signed paper. */
+  delivery: MyDelivery | null;
 };
 
 export async function myTripView(person: Person): Promise<MyTripView> {
@@ -254,5 +258,6 @@ export async function myTripView(person: Person): Promise<MyTripView> {
     day: driverDay(row.driver, NOW),
     way: { legs, stops, miles, timeline },
     load: plan ? { broker: plan.offer.broker, pounds: plan.offer.pounds, from: plan.offer.from, to: plan.offer.to } : null,
+    delivery: await myDelivery(person),
   };
 }

@@ -19,10 +19,10 @@ const PHONE_SPACE: ClearSpace = { top: 52, right: 60, bottom: 120, left: 60 };
 /** Puts a pin on a place. Pins are ordinary elements over the map, so they are drawn again when it moves. */
 export type PlaceOnMap = (id: PlaceId) => CSSProperties;
 
-type RoadMapProps = { legs: Leg[]; stops: Stop[]; clear: ClearSpace; canZoom?: boolean; children: (place: PlaceOnMap) => ReactNode };
+type RoadMapProps = { legs: Leg[]; stops: Stop[]; clear: ClearSpace; canZoom?: boolean; /** Where the truck is drawn. The start of the way if left out. */ truckAt?: PlaceId; children: (place: PlaceOnMap) => ReactNode };
 
 /** One way on a real map: blue with a load, dashed without, with its docks and the yard. */
-export function RoadMap({ legs, stops, clear, canZoom, children }: RoadMapProps) {
+export function RoadMap({ legs, stops, clear, canZoom, truckAt, children }: RoadMapProps) {
   const box = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<LiveMap | null>(null);
   const [, redraw] = useState(0);
@@ -61,7 +61,7 @@ export function RoadMap({ legs, stops, clear, canZoom, children }: RoadMapProps)
     const { x, y } = map!.project([PLACES[id].lon, PLACES[id].lat]);
     return { transform: `translate(${x}px, ${y}px)` };
   };
-  const start = legs[0].from;
+  const start = truckAt ?? legs[0].from;
   // The words of a stop stand on the side away from the truck, so the truck never covers them.
   const isAboveTruck = (id: PlaceId) => PLACES[id].lat > PLACES[start].lat && Math.abs(PLACES[id].lon - PLACES[start].lon) < 5;
   // A stop right next to the yard has its words below, because the yard has them above.

@@ -35,4 +35,19 @@ export const costsRequest = z.object({
 });
 export type CostsRequest = z.infer<typeof costsRequest>;
 
+export const paperRequest = z.object({
+  signedBy: z.string("Enter who signed.").trim().min(2, "Enter who signed.").max(60, "The name is too long."),
+  problem: z.string().trim().max(300, "Keep it under 300 characters.").default(""),
+});
+export type PaperRequest = z.infer<typeof paperRequest>;
+
+export const invoiceRequest = z.object({
+  haulId: z.string().min(1, "Choose a trip."),
+  takenOff: z.int("Enter whole dollars.").min(0, "This cannot be negative.").default(0),
+});
+export type InvoiceRequest = z.infer<typeof invoiceRequest>;
+
+export const invoiceChange = z.object({ change: z.enum(["paid", "unpaid", "reminded"], "Choose what changed.") });
+export type InvoiceChange = z.infer<typeof invoiceChange>;
+
 export const sessionRequest = z.object({ personId: z.string() });
