@@ -7,12 +7,12 @@ import type { BoardRow } from "@/server/views";
 import { RoadMap, type ClearSpace } from "../map/RoadMap";
 import { TruckMark } from "../marks";
 
-/** The trip card stands on the left. */
-const CLEAR: ClearSpace = { top: 120, right: 150, bottom: 150, left: 540 };
+/** The load card lies on the left. */
+const CLEAR: ClearSpace = { top: 74, right: 210, bottom: 116, left: 520 };
 
 type FleetMapProps = { rows: BoardRow[]; chosen: BoardRow; onChoose: (truckId: string) => void };
 
-/** Every truck that is out. Yellow ones have no load home, the chosen one shows its way. */
+/** Every truck that is out. White ones have no load home, the chosen one shows its way. */
 export function FleetMap({ rows, chosen, onChoose }: FleetMapProps) {
   const legs = useMemo(() => legsAhead(chosen), [chosen]);
   const stops = useMemo(() => stopsAhead(chosen), [chosen]);

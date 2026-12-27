@@ -12,6 +12,7 @@ import { useLiveMap } from "./useLiveMap";
 /** Room to keep free around the route, for the panels that float over the map. */
 export type ClearSpace = { top: number; right: number; bottom: number; left: number };
 const PHONE_SPACE: ClearSpace = { top: 52, right: 60, bottom: 120, left: 60 };
+const PHONE_LANE_SPACE: ClearSpace = { top: 60, right: 72, bottom: 90, left: 72 };
 
 /** Puts a pin on a place. Pins are ordinary elements over the map, so they are drawn again when it moves. */
 export type PlaceOnMap = (id: PlaceId) => CSSProperties;
@@ -28,10 +29,10 @@ export function RoadMap({ legs, stops, others = NONE, clear, canZoom, truckAt, i
     if (!map) return;
     for (const id of ["others", "way"]) map.addSource(id, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     const rounded = { "line-cap": "round", "line-join": "round" } as const;
-    map.addLayer({ id: "way-others", type: "line", source: "others", layout: rounded, paint: { "line-color": "#8f939c", "line-width": 4 } }, "city-names");
+    map.addLayer({ id: "way-others", type: "line", source: "others", layout: rounded, paint: { "line-color": "#98989c", "line-width": 4 } }, "city-names");
     map.addLayer({ id: "way-edge", type: "line", source: "way", layout: rounded, paint: { "line-color": "#ffffff", "line-width": 11 } }, "city-names");
-    map.addLayer({ id: "way-empty", type: "line", source: "way", filter: ["!", ["get", "loaded"]], paint: { "line-color": "#17181a", "line-width": 3, "line-dasharray": [2, 1.6] } }, "city-names");
-    map.addLayer({ id: "way-loaded", type: "line", source: "way", filter: ["get", "loaded"], layout: rounded, paint: { "line-color": "#1f7af0", "line-width": 5 } }, "city-names");
+    map.addLayer({ id: "way-empty", type: "line", source: "way", filter: ["!", ["get", "loaded"]], paint: { "line-color": "#111112", "line-width": 3, "line-dasharray": [2, 1.6] } }, "city-names");
+    map.addLayer({ id: "way-loaded", type: "line", source: "way", filter: ["get", "loaded"], layout: rounded, paint: { "line-color": "#f95200", "line-width": 5 } }, "city-names");
   }, [map]);
 
   useEffect(() => {
@@ -46,8 +47,8 @@ export function RoadMap({ legs, stops, others = NONE, clear, canZoom, truckAt, i
     const isPhone = matchMedia("(max-width: 860px)").matches;
     // The stops have labels of their own, and a name under the route would be hard to read.
     map.setFilter("city-names", cityNames(legs.flatMap((leg) => leg.route.places).map(placeName)));
-    map.fitBounds(area, { padding: isPhone ? PHONE_SPACE : clear, maxZoom: 7.2, duration: isStill ? 0 : 700 });
-  }, [map, legs, others, clear]);
+    map.fitBounds(area, { padding: isPhone ? (isLane ? PHONE_LANE_SPACE : PHONE_SPACE) : clear, maxZoom: 7.2, duration: isStill ? 0 : 700 });
+  }, [map, legs, others, clear, isLane]);
 
   const start = truckAt ?? legs[0].from;
   // The words of a stop stand on the side away from the truck, so the truck never covers them.
@@ -67,7 +68,7 @@ export function RoadMap({ legs, stops, others = NONE, clear, canZoom, truckAt, i
       {map && (
         <>
           {!isLane && label(YARD, "Home", <Warehouse />)}
-          {docks(stops).map(({ kind, place: at }) => label(at, kind === "pickup" ? "Pickup" : "Delivery", kind === "pickup" ? <ArrowUp /> : <ArrowDown />))}
+          {(isLane ? stops.filter(({ kind }) => kind !== "home") : docks(stops)).map(({ kind, place: at }) => label(at, kind === "pickup" ? "Pickup" : "Delivery", kind === "pickup" ? <ArrowUp /> : <ArrowDown />))}
           {children?.(place)}
           {canZoom && <div className="map-zoom">
             <button type="button" onClick={() => map.zoomIn()} aria-label="Zoom in"><Plus /></button>

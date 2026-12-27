@@ -9,7 +9,7 @@
 .hours-scale span { position: absolute; white-space: nowrap; }
 .hours-row { width: 100%; height: 64px; padding: 0 12px; border: 0; border-radius: 14px; background: none; text-align: left; line-height: 1.25; }
 .hours-row:hover { background: var(--soft); }
-.hours-row[aria-pressed="true"] { background: #f1f1ef; }
+.hours-row[aria-pressed="true"] { background: #f0f0f0; }
 .hours-name { white-space: nowrap; }
 .hours-name b, .hours-name small { display: block; }
 .hours-left { text-align: right; white-space: nowrap; }

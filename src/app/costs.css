@@ -13,7 +13,7 @@
 .fuel-price .price::before { top: 7px; font-size: 18px; }
 .mile-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .mile-head b { font-size: 44px; line-height: 1.1; letter-spacing: -0.03em; }
-.costs [data-part] { --tone: #b3b6bd; }
+.costs [data-part] { --tone: #b8b8bb; }
 .costs [data-part="driver"] { --tone: var(--ink); }
 .costs [data-part="diesel"] { --tone: var(--accent); }
 

@@ -8,7 +8,7 @@
 .offer:first-child, .offer[data-chosen], .offer[data-chosen] + .offer { border-color: transparent; }
 .offer[data-chosen] { border-radius: 16px; background: var(--signal); }
 .offer > button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; width: 100%; padding: 14px 16px; border: 0; border-radius: 16px; background: none; line-height: 1.35; text-align: left; }
-.offer:not([data-chosen]) > button:hover { background: #f3f3f1; }
+.offer:not([data-chosen]) > button:hover { background: #f5f5f5; }
 .offer > button > :nth-child(even) { text-align: right; }
 .offer strong { font-size: 20px; font-weight: 500; line-height: 1.15; letter-spacing: -0.02em; }
 .offer[data-chosen] :is(small, strong, .bad) { color: var(--ink); }
@@ -38,7 +38,7 @@
 .ledger tfoot > tr > * { padding-block: 16px; }
 .ledger tfoot td { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
 /* The open way home stands on a soft ground through all the lines. */
-.ledger [data-chosen] { background: #f3f3f1; }
+.ledger [data-chosen] { background: #f5f5f5; }
 .ledger thead [data-chosen] { border-radius: 14px 14px 0 0; }
 .ledger tfoot [data-chosen] { border-radius: 0 0 14px 14px; }
 
@@ -53,11 +53,11 @@
 .email-looks li span { color: var(--ink-2); }
 .email-looks > p { padding-top: 18px; border-top: 1px solid var(--line); }
 .email { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 48px; }
-.email-text { align-self: start; padding: 26px; border-radius: 18px; background: #f6f6f5; }
+.email-text { align-self: start; padding: 26px; border-radius: 18px; background: #f4f4f4; }
 .email-text .mail-text { margin: 0; font-size: 16px; line-height: 1.75; }
-/* Words the AI used are gray. The ones behind the open field turn yellow. */
-.email-text mark { background: #e4e4e2; }
-.email-text mark[data-open] { background: var(--signal); }
+/* Words the AI used are gray. The ones behind the open field are lit. */
+.email-text mark { background: #e2e2e2; }
+.email-text mark[data-open] { background: var(--ink); color: #fff; }
 .load-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 28px 20px; max-width: 760px; }
 .load-form > .bad { grid-column: 1 / -1; }
 .load-form > .btn { justify-self: start; margin-top: 8px; }

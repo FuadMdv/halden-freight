@@ -10,7 +10,7 @@
 .trips-row b { font-weight: 500; }
 .trips-row span { font-size: 15px; }
 .trips-row span:not([class]) { color: var(--ink-2); }
-.trips-row:hover { background: #f3f3f1; }
+.trips-row:hover { background: #f5f5f5; }
 .trips-row[aria-pressed="true"] { background: var(--signal); }
 .trips-row[aria-pressed="true"] span { color: var(--ink); }
 .trips-phone { display: none; }
@@ -55,18 +55,17 @@
 .paper strong { margin-top: 8px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
 .paper em { align-self: end; font-size: 15px; font-style: normal; }
 
-/* Each day has the same width, so a late invoice shows how late it is. */
-.due-line { margin: 10px 0 44px; }
-.due-track { position: relative; height: 84px; border-radius: 16px; background: #efefed; }
-.due-track > span { position: absolute; inset-block: 0; display: flex; align-items: center; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
-.due-used { left: 0; width: min(var(--due), var(--now)); border-radius: 16px; background: var(--ink); }
+/* The days of one invoice, from the day it was sent. Red is what runs past the due date. */
+.due-line { margin-bottom: 18px; padding-top: 12px; }
+.due-track { position: relative; height: 12px; border-radius: 6px; background: var(--line); }
+.due-track > span { position: absolute; inset-block: 0; }
+.due-used { left: 0; width: min(var(--due), var(--now)); border-radius: 6px; background: var(--ink); }
 .due-used[data-paid] { background: var(--good); }
-.due-used:has(+ .due-late) { border-radius: 16px 0 0 16px; }
-.due-used:not(:empty) { justify-content: flex-end; padding-right: 20px; color: #fff; }
-.due-late { right: 0; left: calc(var(--due) + 3px); justify-content: center; border-radius: 0 16px 16px 0; background: var(--bad); color: #fff; }
-.due-left { right: 0; left: var(--now); justify-content: center; color: var(--ink-2); }
-.due-track i { position: absolute; top: -17px; display: grid; place-items: center; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: var(--paper); box-shadow: 0 3px 10px rgb(0 0 0 / 0.18); }
-.due-line ol { position: relative; height: 50px; margin: 12px 0 0; padding: 0; list-style: none; }
+.due-used:has(+ .due-late) { border-radius: 6px 0 0 6px; }
+.due-late { right: 0; left: calc(var(--due) + 3px); border-radius: 0 6px 6px 0; background: var(--bad); }
+.due-track i { position: absolute; top: -11px; display: grid; place-items: center; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: var(--paper); box-shadow: 0 2px 8px rgb(0 0 0 / 0.2); }
+.due-track i[data-end] { margin-left: -34px; }
+.due-line ol { position: relative; height: 48px; margin: 18px 0 0; padding: 0; list-style: none; }
 .due-line li { position: absolute; line-height: 1.35; white-space: nowrap; }
 .due-line li[data-end] { translate: -100% 0; text-align: right; }
 .due-line :is(b, time) { display: block; }
@@ -80,9 +79,18 @@
   @keyframes arrive { from { opacity: 0; translate: 0 -10px; } }
 }
 
-.invoice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
-.invoice section { display: grid; align-content: start; gap: 20px; }
-.reminder { padding: 24px 26px; border-radius: 18px; background: #f6f6f5; line-height: 1.6; white-space: pre-line; }
+.invoice { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.invoice > section { display: grid; align-content: start; gap: 20px; }
+/* The bill is a sheet: the road we drove for it, then the sum. */
+.invoice > .invoice-sheet { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line-strong); border-radius: 18px; overflow: hidden; }
+.invoice-sheet .stage { flex: 1; min-height: 300px; }
+.invoice-sheet > div:last-child { padding: 24px 26px 22px; border-top: 1px solid var(--line); }
+.invoice-sheet h2 { font-size: 20px; }
+.invoice-sheet .invoice-lines { margin-top: 20px; }
+.invoice-sheet .invoice-lines b { font-size: 34px; line-height: 1.1; }
+.reminder { padding: 24px 26px; border-radius: 18px; background: #f4f4f4; line-height: 1.6; white-space: pre-line; }
+
+@media (max-width: 1320px) { .due-line [data-tight] { display: none; } }
 
 @media (max-width: 1100px) {
   .haul, .invoice { grid-template-columns: minmax(0, 1fr); gap: 40px; }
@@ -95,9 +103,7 @@
   .trips-chosen, .trips-wide { display: none; }
   .trips-phone { display: grid; margin: 0; width: 100%; padding: 13px 0; border-top: 1px solid var(--line); border-radius: 0; }
   .haul .stage { min-height: 390px; }
-  .due-track { height: 64px; }
-  .due-track > span { font-size: 18px; }
-  .due-line { margin-bottom: 32px; }
+  .invoice-sheet .stage { flex: none; height: 300px; }
+  .invoice-sheet > div:last-child { padding: 20px 18px; }
   .due-line li { font-size: 15px; }
-  .due-line [data-tight] { display: none; }
 }

@@ -88,9 +88,10 @@ export const plural = (count: number, one: string, many = `${one}s`) => `${count
 
 /** A short letter about a late invoice. A person reads it and sends it from their own mail. */
 export function reminderText(invoice: Invoice, route: string, now: Instant) {
+  const isSecond = invoice.remindedAt !== null && shortDate(invoice.remindedAt) !== shortDate(now);
   return [
     `Hello,`,
-    `Invoice ${invoice.number} for ${dollars(invoiceTotal(invoice))} was due on ${shortDate(dueAt(invoice))}, ${plural(daysLate(invoice, now), "day")} ago. It covers the load ${route}, delivered on ${shortDate(invoice.deliveredAt)}.`,
+    `Invoice ${invoice.number} for ${dollars(invoiceTotal(invoice))} was due on ${shortDate(dueAt(invoice))}, ${plural(daysLate(invoice, now), "day")} ago. It covers the load ${route}, delivered on ${shortDate(invoice.deliveredAt)}.${isSecond ? ` We wrote to you about it on ${shortDate(invoice.remindedAt!)}.` : ""}`,
     `Could you tell us which day it will be paid? If you need the signed delivery paper again, write back and we will send it.`,
     `Halden Freight, Columbus, Ohio`,
   ].join("\n\n");

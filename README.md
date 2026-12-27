@@ -26,7 +26,7 @@ The company, people, brokers and prices are made up. Road miles and coordinates 
 | Costs `/costs` | Diesel prices on the map, driver pay, wear, a night out. Shows what a change does to today's loads before it is saved. |
 | My trip `/my-trip` | The driver's own plan step by step, hours and route, and the signed paper of the last load. No money. |
 
-Three people can be chosen in the menu. The operations manager does everything. The dispatcher books loads but cannot change costs. The dispatcher can invoice, but the manager marks payments and decides about damaged loads. The driver sees only their own trip.
+Three people can be chosen in the top bar. The operations manager does everything. The dispatcher books loads but cannot change costs. The dispatcher can invoice, but the manager marks payments and decides about damaged loads. The driver sees only their own trip.
 
 ## Run it
 

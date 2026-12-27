@@ -24,7 +24,7 @@ export function PersonSwitch({ people, current }: PersonSwitchProps) {
   }
 
   return (
-    <label className="side-block person">
+    <label className="person">
       <i className="side-tile" aria-hidden="true">{initialsOf(name)}</i>
       <span><b>{name}</b><small>{ROLE_NAMES[role]}</small></span>
       <ChevronsUpDown />

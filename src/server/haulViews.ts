@@ -122,13 +122,13 @@ export async function invoicesView(): Promise<InvoicesView> {
   };
 }
 
-export type InvoiceView = { invoice: InvoiceRow; debt: Debt | null };
+export type InvoiceView = { invoice: InvoiceRow; debt: Debt | null; legs: Leg[]; stops: Stop[] };
 
 export async function invoiceView(number: string): Promise<InvoiceView> {
   const { invoices } = await getStore().books();
   const invoice = invoices.find((i) => i.number === number);
   if (!invoice) throw new RequestError(404, "This invoice does not exist.");
-  return { invoice: invoiceRow(invoice), debt: await debtOf(invoice.customer) };
+  return { invoice: invoiceRow(invoice), debt: await debtOf(invoice.customer), ...oneWay(invoice.from, invoice.to, invoice.deliveredAt) };
 }
 
 /** What one customer owes us today. Null when everything is paid. */

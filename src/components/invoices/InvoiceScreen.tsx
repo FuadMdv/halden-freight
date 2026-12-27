@@ -10,13 +10,14 @@ import { dollars } from "@/lib/money";
 import { placeName, placeWithState } from "@/lib/places";
 import type { InvoiceChange } from "@/lib/requests";
 import type { InvoiceRow, InvoiceView } from "@/server/haulViews";
+import { LaneMap } from "../lanes/LaneMap";
 import { Facts, PageHead } from "../ui";
 import { useSend } from "../useSend";
 import { DueLine } from "./DueLine";
 import { InvoiceLines } from "./InvoiceLines";
 
-/** One invoice: its days on one line, what it is for, and the letter when it is late. */
-export function InvoiceScreen({ invoice, debt, isManager }: InvoiceView & { isManager: boolean }) {
+/** One invoice: the load it is for, and next to it how long we wait for the money and what to write. */
+export function InvoiceScreen({ invoice, debt, legs, stops, isManager }: InvoiceView & { isManager: boolean }) {
   const router = useRouter();
   const { send, error, isSending } = useSend();
   const { number, customer, from, to, haulId, deliveredAt, paidAt, daysLate } = invoice;
@@ -34,15 +35,17 @@ export function InvoiceScreen({ invoice, debt, isManager }: InvoiceView & { isMa
           : <button className="btn btn-primary" onClick={() => save("paid")} disabled={isSending}><Check /> Mark as paid</button>)}
       </PageHead>
       {error && <p className="bad" role="alert">{error}</p>}
-      <DueLine invoice={invoice} />
       <div className="invoice">
-        <section>
-          <h2>{placeWithState(from)} to {placeWithState(to)}</h2>
-          <InvoiceLines {...invoice} />
-          <p className="quiet">Delivered {shortDate(deliveredAt)}.</p>
-          {haulId && <Link href={`/trips/${haulId}`}>Open the trip and its signed paper</Link>}
+        <section className="invoice-sheet">
+          <div className="stage"><LaneMap legs={legs} stops={stops} /></div>
+          <div>
+            <h2>{placeWithState(from)} to {placeWithState(to)}</h2>
+            <p className="quiet">{Math.round(legs[0].route.miles)} miles, delivered {shortDate(deliveredAt)}. {haulId && <Link href={`/trips/${haulId}`}>Open the trip</Link>}</p>
+            <InvoiceLines {...invoice} />
+          </div>
         </section>
         <section>
+          <DueLine invoice={invoice} />
           {daysLate > 0 ? <Reminder invoice={invoice} onSent={() => save("reminded")} isSending={isSending} /> : <CustomerDebt customer={customer} debt={debt} />}
         </section>
       </div>
@@ -51,7 +54,7 @@ export function InvoiceScreen({ invoice, debt, isManager }: InvoiceView & { isMa
 }
 
 function stateOf({ total, paidAt, daysLate, dueAt }: InvoiceRow) {
-  if (paidAt) return `${dollars(total)}, paid`;
+  if (paidAt) return `${dollars(total)}, paid ${shortDate(paidAt)}`;
   return daysLate > 0 ? `${dollars(total)}, ${plural(daysLate, "day")} late` : `${dollars(total)}, due ${shortDate(dueAt)}`;
 }
 
@@ -79,8 +82,7 @@ function Reminder({ invoice, onSent, isSending }: ReminderProps) {
 
   return (
     <>
-      <h2>Reminder</h2>
-      <p className="quiet">{invoice.remindedAt ? `Last sent ${isSentToday ? "today" : shortDate(invoice.remindedAt)}.` : "None sent yet."}</p>
+      <h2>{isSentToday ? "Reminder sent today" : invoice.remindedAt ? "Second reminder" : "First reminder"}</h2>
       <p className="reminder">{text}</p>
       <div className="actions">
         <button className="btn" onClick={copy}><Copy /> {isCopied ? "Copied" : "Copy the letter"}</button>
