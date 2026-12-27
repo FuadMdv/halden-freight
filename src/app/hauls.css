@@ -26,7 +26,7 @@
 .haul-steps { display: grid; align-content: start; gap: 34px; }
 .haul-steps section { display: grid; justify-items: start; gap: 14px; }
 .haul-steps section > :not(.btn) { width: 100%; }
-.haul-steps .facts, .invoice .facts { margin: 0; }
+.haul-steps :is(.facts, .steps), .invoice .facts { margin: 0; }
 
 .paper-form { display: grid; justify-items: start; gap: 16px; }
 .paper-form > .field-label { width: 100%; }
@@ -39,14 +39,10 @@
 .invoice-lines > p { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 1px solid var(--ink); }
 .invoice-lines > p b { font-size: 26px; letter-spacing: -0.02em; }
 
-.debts { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 4px; padding: 5px; border-radius: 17px; background: #f1f1ef; }
-.debts button { display: grid; align-content: end; padding: 10px 12px; border: 0; border-radius: 12px; background: none; line-height: 1.25; text-align: left; }
-.debts button:hover { background: #e7e7e4; }
-.debts button[aria-pressed="true"] { background: var(--signal); }
-.debts span { font-size: 15px; }
-.debts b { margin-top: 5px; font-size: 20px; letter-spacing: -0.02em; }
+.debts { width: 290px; max-width: 100%; }
 
 .piles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 28px 18px; align-items: start; }
+.piles-more { align-self: start; justify-self: start; width: fit-content; margin-top: 20px; }
 .piles h2 { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 17px; }
 .piles h2 span { font-weight: 400; }
 .piles ul { display: grid; gap: 10px; }
@@ -59,12 +55,36 @@
 .paper strong { margin-top: 8px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
 .paper em { align-self: end; font-size: 15px; font-style: normal; }
 
-.invoice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; max-width: 1120px; }
+/* Each day has the same width, so a late invoice shows how late it is. */
+.due-line { margin: 10px 0 44px; }
+.due-track { position: relative; height: 84px; border-radius: 16px; background: #efefed; }
+.due-track > span { position: absolute; inset-block: 0; display: flex; align-items: center; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
+.due-used { left: 0; width: min(var(--due), var(--now)); border-radius: 16px; background: var(--ink); }
+.due-used[data-paid] { background: var(--good); }
+.due-used:has(+ .due-late) { border-radius: 16px 0 0 16px; }
+.due-used:not(:empty) { justify-content: flex-end; padding-right: 20px; color: #fff; }
+.due-late { right: 0; left: calc(var(--due) + 3px); justify-content: center; border-radius: 0 16px 16px 0; background: var(--bad); color: #fff; }
+.due-left { right: 0; left: var(--now); justify-content: center; color: var(--ink-2); }
+.due-track i { position: absolute; top: -17px; display: grid; place-items: center; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: var(--paper); box-shadow: 0 3px 10px rgb(0 0 0 / 0.18); }
+.due-line ol { position: relative; height: 50px; margin: 12px 0 0; padding: 0; list-style: none; }
+.due-line li { position: absolute; line-height: 1.35; white-space: nowrap; }
+.due-line li[data-end] { translate: -100% 0; text-align: right; }
+.due-line :is(b, time) { display: block; }
+.due-line time { color: var(--ink-3); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .due-track > span { animation: days 700ms backwards cubic-bezier(0.3, 0, 0.2, 1); }
+  .due-track > .due-late { animation-duration: 420ms; animation-delay: 560ms; }
+  .due-track i { animation: arrive 260ms 900ms backwards ease-out; }
+  @keyframes days { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes arrive { from { opacity: 0; translate: 0 -10px; } }
+}
+
+.invoice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
 .invoice section { display: grid; align-content: start; gap: 20px; }
 .reminder { padding: 24px 26px; border-radius: 18px; background: #f6f6f5; line-height: 1.6; white-space: pre-line; }
 
 @media (max-width: 1100px) {
-  .debts { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .haul, .invoice { grid-template-columns: minmax(0, 1fr); gap: 40px; }
 }
 
@@ -75,5 +95,9 @@
   .trips-chosen, .trips-wide { display: none; }
   .trips-phone { display: grid; margin: 0; width: 100%; padding: 13px 0; border-top: 1px solid var(--line); border-radius: 0; }
   .haul .stage { min-height: 390px; }
-  .debts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .due-track { height: 64px; }
+  .due-track > span { font-size: 18px; }
+  .due-line { margin-bottom: 32px; }
+  .due-line li { font-size: 15px; }
+  .due-line [data-tight] { display: none; }
 }

@@ -12,13 +12,14 @@ import type { InvoiceChange } from "@/lib/requests";
 import type { InvoiceRow, InvoiceView } from "@/server/haulViews";
 import { Facts, PageHead } from "../ui";
 import { useSend } from "../useSend";
+import { DueLine } from "./DueLine";
 import { InvoiceLines } from "./InvoiceLines";
 
-/** One invoice: what it is for, whether it is paid, and the letter when it is late. */
+/** One invoice: its days on one line, what it is for, and the letter when it is late. */
 export function InvoiceScreen({ invoice, debt, isManager }: InvoiceView & { isManager: boolean }) {
   const router = useRouter();
   const { send, error, isSending } = useSend();
-  const { number, customer, from, to, haulId, deliveredAt, sentAt, dueAt, paidAt, daysLate } = invoice;
+  const { number, customer, from, to, haulId, deliveredAt, paidAt, daysLate } = invoice;
 
   async function save(change: InvoiceChange["change"]) {
     if (await send(`/api/invoices/${number}`, "PATCH", { change })) router.refresh();
@@ -33,18 +34,12 @@ export function InvoiceScreen({ invoice, debt, isManager }: InvoiceView & { isMa
           : <button className="btn btn-primary" onClick={() => save("paid")} disabled={isSending}><Check /> Mark as paid</button>)}
       </PageHead>
       {error && <p className="bad" role="alert">{error}</p>}
+      <DueLine invoice={invoice} />
       <div className="invoice">
         <section>
           <h2>{placeWithState(from)} to {placeWithState(to)}</h2>
           <InvoiceLines {...invoice} />
-          <Facts
-            rows={[
-              ["Delivered", shortDate(deliveredAt)],
-              ["Invoice sent", shortDate(sentAt)],
-              ["Due", shortDate(dueAt)],
-              ...(paidAt ? [["Paid", shortDate(paidAt)] as [string, string]] : []),
-            ]}
-          />
+          <p className="quiet">Delivered {shortDate(deliveredAt)}.</p>
           {haulId && <Link href={`/trips/${haulId}`}>Open the trip and its signed paper</Link>}
         </section>
         <section>

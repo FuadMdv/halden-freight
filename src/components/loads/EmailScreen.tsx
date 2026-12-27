@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, FileText, Pencil, ScanText } from "lucide-react";
+import { ArrowLeft, Clock, DollarSign, Eraser, MapPin, Pencil, ScanText, Truck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import type { DraftFact, EmailResult } from "@/lib/draft";
@@ -9,10 +9,17 @@ import { PageHead } from "../ui";
 import { useSend } from "../useSend";
 import { LoadForm } from "./LoadForm";
 
+const LOOKS_FOR = [
+  { Icon: MapPin, what: "Pickup and delivery", why: "To draw the way on our map" },
+  { Icon: Clock, what: "Hours at both docks", why: "To see if the driver gets there in time" },
+  { Icon: Truck, what: "Trailer and weight", why: "To see if the load fits the truck" },
+  { Icon: DollarSign, what: "What it pays", why: "To compare it with going home empty" },
+];
+
 /** A broker email becomes a load in two steps: the AI reads it, then a person checks each fact against its words. */
 export function EmailScreen({ truckId, sampleEmail }: { truckId: string; sampleEmail: string }) {
   const { send, error, isSending } = useSend();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(sampleEmail);
   const [result, setResult] = useState<EmailResult | null>(null);
   const [isByHand, setByHand] = useState(false);
   const [openFact, setOpenFact] = useState<DraftFact | null>(null);
@@ -28,7 +35,7 @@ export function EmailScreen({ truckId, sampleEmail }: { truckId: string; sampleE
 
   return (
     <>
-      <PageHead title={isByHand ? "Type in a load" : result ? readTitle(result) : "Read a broker email"}>
+      <PageHead title={isByHand ? "Type in a load" : result ? readTitle(result) : "Read a broker email"} note={email === sampleEmail && !result && !isByHand ? "This one is a sample. Clear it and paste your own." : undefined}>
         {(result || isByHand) && <button className="btn" onClick={startAgain}><ScanText /> {result ? "Read another email" : "Read an email"}</button>}
         <Link className="btn" href={`/loads?truck=${truckId}`}><ArrowLeft /> All loads</Link>
       </PageHead>
@@ -42,10 +49,15 @@ export function EmailScreen({ truckId, sampleEmail }: { truckId: string; sampleE
       {!result && !isByHand && (
         <form action={read} className="email-paste">
           <textarea className="field" aria-label="Email from the broker" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Paste the email here" />
+          <section className="email-looks">
+            <h2>What the AI looks for</h2>
+            <ul>{LOOKS_FOR.map(({ Icon, what, why }) => <li key={what}><Icon /><b>{what}</b><span>{why}</span></li>)}</ul>
+            <p className="quiet">You check every fact before the load is saved.</p>
+          </section>
           {error && <p className="bad" role="alert">{error}</p>}
           <div className="actions">
             <button className="btn btn-primary" disabled={isSending || !email.trim()}><ScanText /> {isSending ? "Reading" : "Read the email"}</button>
-            <button type="button" className="btn" onClick={() => setEmail(sampleEmail)}><FileText /> Use a sample</button>
+            {email && <button type="button" className="btn" onClick={() => setEmail("")}><Eraser /> Clear</button>}
             <button type="button" className="btn" onClick={() => setByHand(true)}><Pencil /> Type it in</button>
           </div>
         </form>

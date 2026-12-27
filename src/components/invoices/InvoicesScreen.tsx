@@ -27,7 +27,7 @@ export function InvoicesScreen({ view: { open, paid, debts, owed, late } }: { vi
         <Piles piles={pilesOf(ofCustomer(paid), (i) => i.paidAt!, "Paid ")} />
       ) : (
         <>
-          <Debts debts={debts} chosen={customer} onChoose={(name) => setCustomer(name === customer ? null : name)} />
+          <CustomerPicker debts={debts} chosen={customer} onChoose={setCustomer} />
           <Piles piles={[{ title: "Late", rows: ofCustomer(open).filter(isLate) }, ...pilesOf(ofCustomer(open).filter((i) => !isLate(i)), (i) => i.dueAt, "Due ")]} />
         </>
       )}
@@ -36,6 +36,8 @@ export function InvoicesScreen({ view: { open, paid, debts, owed, late } }: { vi
 }
 
 const isLate = ({ daysLate }: InvoiceRow) => daysLate > 0;
+
+const TOP_OF_PILE = 2;
 
 type Pile = { title: string; rows: InvoiceRow[] };
 
@@ -48,17 +50,22 @@ function pilesOf(rows: InvoiceRow[], dayOf: (invoice: InvoiceRow) => Instant, wo
   });
 }
 
-/** Invoices as papers, piled by the week the money comes. */
+/** Invoices as papers, piled by the week the money comes. Only the top of each pile lies open. */
 function Piles({ piles }: { piles: Pile[] }) {
+  const [showsAll, setShowsAll] = useState(false);
+  const hidden = piles.reduce((sum, { rows }) => sum + Math.max(0, rows.length - TOP_OF_PILE), 0);
   return (
-    <div className="piles">
-      {piles.filter(({ rows }) => rows.length > 0).map(({ title, rows }) => (
-        <section key={title}>
-          <h2 className={title === "Late" ? "bad" : undefined}>{title}<span>{dollars(rows.reduce((sum, i) => sum + i.total, 0))}</span></h2>
-          <ul>{rows.map((invoice) => <li key={invoice.number}><Paper invoice={invoice} /></li>)}</ul>
-        </section>
-      ))}
-    </div>
+    <>
+      <div className="piles">
+        {piles.filter(({ rows }) => rows.length > 0).map(({ title, rows }) => (
+          <section key={title}>
+            <h2 className={title === "Late" ? "bad" : undefined}>{title}<span>{dollars(rows.reduce((sum, i) => sum + i.total, 0))}</span></h2>
+            <ul>{(showsAll ? rows : rows.slice(0, TOP_OF_PILE)).map((invoice) => <li key={invoice.number}><Paper invoice={invoice} /></li>)}</ul>
+          </section>
+        ))}
+      </div>
+      {hidden > 0 && !showsAll && <button className="btn piles-more" onClick={() => setShowsAll(true)}>Show {hidden} more</button>}
+    </>
   );
 }
 
@@ -74,16 +81,13 @@ function Paper({ invoice: { number, customer, from, to, total, dueAt, paidAt, da
   );
 }
 
-/** What each customer owes. A click leaves only their invoices. */
-function Debts({ debts, chosen, onChoose }: { debts: Debt[]; chosen: string | null; onChoose: (customer: string) => void }) {
+/** What each customer owes. The choice leaves only their invoices. */
+function CustomerPicker({ debts, chosen, onChoose }: { debts: Debt[]; chosen: string | null; onChoose: (customer: string | null) => void }) {
   if (!debts.length) return <p className="quiet">Everything is paid.</p>;
   return (
-    <div className="debts" role="group" aria-label="Customers who owe us">
-      {debts.map(({ customer, owed, late }) => (
-        <button key={customer} aria-pressed={customer === chosen} onClick={() => onChoose(customer)}>
-          <span>{customer}</span><b>{dollars(owed)}</b><small className={late ? "bad" : undefined}>{late ? `${dollars(late)} late` : "On time"}</small>
-        </button>
-      ))}
-    </div>
+    <select className="field debts" aria-label="Customer" value={chosen ?? ""} onChange={(event) => onChoose(event.target.value || null)}>
+      <option value="">All customers</option>
+      {debts.map(({ customer, owed }) => <option key={customer} value={customer}>{customer}, {dollars(owed)}</option>)}
+    </select>
   );
 }

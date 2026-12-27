@@ -44,8 +44,14 @@
 
 /* ---------- The email reader ---------- */
 
-.email-paste { display: grid; gap: 16px; }
-.email-paste textarea { height: 56vh; min-height: 260px; padding: 18px 20px; line-height: 1.6; resize: none; }
+.email-paste { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px 48px; }
+.email-paste > :is(p, .actions) { grid-column: 1; }
+.email-paste textarea { height: 56vh; min-height: 380px; padding: 24px 26px; line-height: 1.7; resize: none; }
+.email-looks li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 16px; padding: 18px 0; border-top: 1px solid var(--line); line-height: 1.4; }
+.email-looks li:first-child { border-top: 0; }
+.email-looks li svg { grid-row: span 2; margin-top: 1px; }
+.email-looks li span { color: var(--ink-2); }
+.email-looks > p { padding-top: 18px; border-top: 1px solid var(--line); }
 .email { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 48px; }
 .email-text { align-self: start; padding: 26px; border-radius: 18px; background: #f6f6f5; }
 .email-text .mail-text { margin: 0; font-size: 16px; line-height: 1.75; }
@@ -59,7 +65,8 @@
 .visit > :first-child { grid-column: 1 / -1; }
 
 @media (max-width: 1100px) {
-  .load, .email, .offers { grid-template-columns: minmax(0, 1fr); }
+  .load, .email, .email-paste, .offers { grid-template-columns: minmax(0, 1fr); }
+  .email-looks { order: 1; }
 }
 
 @media (max-width: 860px) {

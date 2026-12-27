@@ -21,7 +21,7 @@ The company, people, brokers and prices are made up. Road miles and coordinates 
 | Drivers `/drivers` | Hours driven, hours needed to get home, and the legal limit for each driver. One driver opens with the way home on the map and the day so far. |
 | Trips `/trips` | Every load of the week by day: on the road, no signed paper, ready to invoice. Loads booked today join the list. |
 | One trip `/trips/[id]` | Time at the dock, the signed paper, and the invoice with pay for a long wait. |
-| Invoices `/invoices` | The unpaid invoices, piled by the week the money comes, and what each customer owes. An invoice has a reminder letter to copy. |
+| Invoices `/invoices` | The unpaid invoices, piled by the week the money comes, for all customers or for one. One invoice shows its days on a line, from sent to due to late, and has a reminder letter to copy. |
 | Lanes `/lanes` | Lanes ranked by what we earned on them, with the pay next to it. The chosen lane is drawn on the map with its trips. |
 | Costs `/costs` | Diesel prices on the map, driver pay, wear, a night out. Shows what a change does to today's loads before it is saved. |
 | My trip `/my-trip` | The driver's own plan step by step, hours and route, and the signed paper of the last load. No money. |

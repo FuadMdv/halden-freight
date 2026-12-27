@@ -20,7 +20,7 @@ const TripMap = dynamic(() => import("../map/TripMap").then((m) => m.TripMap), {
 
 /** One trip from the dock to the invoice. */
 export function HaulScreen({ view, isManager }: { view: HaulView; isManager: boolean }) {
-  const { haul, driver, at, truckAt, legs, stops } = view;
+  const { haul, driver, truckAt, legs, stops } = view;
   const { dock, paper } = haul;
   return (
     <>
@@ -30,15 +30,10 @@ export function HaulScreen({ view, isManager }: { view: HaulView; isManager: boo
       <div className="haul">
         <div className="haul-steps">
           <section>
-            <h2>{dock ? "Delivered" : "On the road"}</h2>
-            <Facts
-              rows={[
-                ["Truck", `${haul.truckId}, ${driver}`],
-                ...(dock
-                  ? ([["Arrived", when(dock.arrived)], ["Left", when(dock.left)], ["Time at the dock", duration(dockMinutes(dock))]] as [string, string][])
-                  : ([["Expected", when(at)]] as [string, string][])),
-              ]}
-            />
+            <h2>{dock ? "Delivered" : `On the road with truck ${haul.truckId}`}</h2>
+            {dock
+              ? <Facts rows={[["Truck", `${haul.truckId}, ${driver}`], ["Arrived", when(dock.arrived)], ["Left", when(dock.left)], ["Time at the dock", duration(dockMinutes(dock))]]} />
+              : <WayToMoney view={view} />}
           </section>
           {dock && (
             <section>
@@ -51,6 +46,19 @@ export function HaulScreen({ view, isManager }: { view: HaulView; isManager: boo
         <div className="stage"><TripMap truckId={haul.truckId} legs={legs} stops={stops} truckAt={truckAt} /></div>
       </div>
     </>
+  );
+}
+
+/** What still has to happen before a trip on the road is paid. */
+function WayToMoney({ view: { haul, driver, at, legs } }: { view: HaulView }) {
+  const to = placeName(haul.to);
+  return (
+    <ol className="steps">
+      <li data-loaded><b>Left {placeName(haul.from)}</b><span>{driver} drives {legs[0].route.miles} miles to {to}</span></li>
+      <li><b>Unload in {to}</b><span>Expected {when(at)}</span></li>
+      <li><b>Signed paper</b><span>{driver} sends it from the phone</span></li>
+      <li><b>Invoice for {dollars(haul.pays)}</b><span>{haul.customer} has {TERMS.daysToPay} days to pay</span></li>
+    </ol>
   );
 }
 
