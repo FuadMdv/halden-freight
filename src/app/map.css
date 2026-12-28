@@ -1,4 +1,4 @@
-/* The live map and the pins on it. Used by Today, Return loads and My trip. */
+/* The live map, the pins on it, and the card that lies over it. */
 
 .stage { position: relative; min-width: 0; background: #f1f1f0; overflow: hidden; }
 .road-map, .road-map > .road-map-canvas { position: absolute; inset: 0; }
@@ -43,10 +43,51 @@ button.pin-truck:not([data-chosen]):hover .truck-mark { transform: scale(1.1); }
 .map-zoom button + button { border-top: 1px solid var(--line); }
 .map-zoom button:hover { background: var(--soft); }
 
+/* ---------- A scene: the map from edge to edge with a card on it ---------- */
+
+.scene { height: clamp(404px, 45vh, 560px); margin-inline: -26px; overflow: visible; }
+/* A page that is all about the map gives it the rest of the window. */
+.scene[data-tall] { flex: 1; height: auto; min-height: 560px; }
+
+/* The card stands a little above the map, so the two read as layers. */
+.float { position: absolute; z-index: 5; top: -14px; left: 26px; display: flex; flex-direction: column; width: 372px; max-height: calc(100% + 2px); padding: 14px; border-radius: 24px; background: rgb(255 255 255 / 0.93); backdrop-filter: blur(16px); box-shadow: 0 12px 36px rgb(0 0 0 / 0.1); }
+.float header { display: flex; align-items: center; gap: 12px; }
+.float header :is(i, button) { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 0; border-radius: 11px; background: #f0f0f0; }
+.float header button { margin-left: auto; }
+.float header button:hover, .float header [aria-pressed="true"] { background: #e2e2e2; }
+.float header b { font-size: 18px; letter-spacing: -0.01em; }
+.gain { padding: 14px 4px 12px; color: var(--ink-3); }
+.gain strong { display: block; font-size: 46px; line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; color: var(--ink); }
+.float dl { display: grid; gap: 5px; }
+.float header + dl { margin-top: 14px; }
+.float dl div { display: flex; align-items: center; gap: 9px; height: 38px; padding: 0 13px; border-radius: 10px; background: #f4f4f4; }
+.float dt { color: var(--ink-3); }
+.float dl svg { color: var(--ink-3); }
+.float dd { margin-left: auto; white-space: nowrap; }
+.float footer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.float footer .btn-primary { flex: 1; }
+.float footer .btn:not(.btn-primary) { width: 46px; padding: 0; }
+.float footer p { flex: 1 0 100%; padding: 0 4px; }
+.float-mail { flex: 1; min-height: 0; padding: 0 4px; overflow-y: auto; scrollbar-width: thin; }
+
+/* The trucks: the chosen one is white with an orange edge below. */
+.truck-strip { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(218px, 1fr); gap: 10px; margin-inline: -26px; padding: 1px 26px; overflow-x: auto; scrollbar-width: none; }
+.truck-strip > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border: 1px solid #fff; border-radius: 16px; background: #f4f4f4; line-height: 1.3; text-align: left; text-decoration: none; }
+.truck-strip > :hover { background: #f9f9f9; }
+.truck-strip :is(b, small) { display: block; white-space: nowrap; }
+.truck-strip b { font-size: 17px; }
+.truck-strip .truck-mark { width: 34px; height: 34px; color: #a8a8ac; }
+.truck-strip > :is([aria-pressed="true"], [aria-current="true"]) { background: var(--paper); box-shadow: inset 0 -2px var(--accent); }
+.truck-strip > :is([aria-pressed="true"], [aria-current="true"]) .truck-mark { color: var(--accent); }
+
 @media (max-width: 860px) {
-  /* The map takes the top of the block, and what stood over it goes under it. */
-  .stage { background: none; }
-  .road-map { inset: 0 0 auto; height: 390px; }
+  .stage { flex: none; height: 320px; }
+  /* The map takes the top of the scene, and the card goes under it. */
+  .scene, .scene[data-tall] { height: auto; min-height: 0; margin-inline: -10px; padding: 236px 0 0; background: none; }
+  .scene > .road-map { inset: 0 0 auto; height: 262px; }
+  .scene > .road-map .maplibregl-ctrl-bottom-right { bottom: 26px; }
+  .float { position: relative; inset: auto; width: auto; max-height: none; margin-inline: 10px; box-shadow: 0 -6px 24px rgb(0 0 0 / 0.07); }
+  .truck-strip { margin-inline: -10px; padding-inline: 10px; }
   .stage .maplibregl-ctrl.maplibregl-ctrl-attrib { padding-inline: 8px; }
   .map-zoom, .pin-label > i, .pin-label small { display: none; }
   .pin-label { padding: 5px 11px; border-radius: 9px; font-size: 15px; }

@@ -1,15 +1,15 @@
 "use client";
 
-import { ArrowLeft, Check, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, Clock, HandCoins, Map, Route, Undo2, Wallet, Warehouse } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { timeOfDay, when } from "@/lib/clock";
 import { plural } from "@/lib/haul";
-import { dollars } from "@/lib/money";
+import { dollars, signed } from "@/lib/money";
 import { placeName } from "@/lib/places";
 import type { Offer, TimeWindow } from "@/lib/trip";
 import type { LoadView } from "@/server/views";
-import { Facts, PageHead } from "../ui";
+import { Facts, PageHead, Tile } from "../ui";
 import { useBooking } from "../useBooking";
 import { ledgerColumns, TripLedger } from "./TripLedger";
 
@@ -25,7 +25,11 @@ export function LoadScreen({ loads, plan, mail, debt }: LoadView) {
 
   return (
     <>
-      <PageHead title={plan ? routeOf(plan.offer) : `${placeName(loads.at)} to Columbus, empty`} note={noteFor(loads, plan?.offer ?? null)}>
+      <PageHead title={plan ? routeOf(plan.offer) : `${placeName(loads.at)} to Columbus, empty`} note={noteFor(loads, plan?.offer ?? null)} figures={[
+        { icon: <Route />, name: "The way home", value: trip.miles, rest: " mi" },
+        { icon: <HandCoins />, name: "Over empty", value: signed(plan?.gain ?? 0) },
+        { icon: <Warehouse />, name: "Back at the yard", value: when(trip.homeAt) },
+      ]}>
         <Link className="btn" href={`/loads?truck=${truckId}`}><ArrowLeft /> All loads</Link>
         {booking && <button className="btn" onClick={() => cancel(booking.id)} disabled={isSending}><Undo2 /> Cancel booking</button>}
         {!booking && plan && <button className="btn btn-primary" onClick={() => book(truckId, plan.offer.id, mail)} disabled={isSending}><Check /> Book this load</button>}
@@ -38,19 +42,25 @@ export function LoadScreen({ loads, plan, mail, debt }: LoadView) {
         </p>
       )}
       <div className="load">
-        <TripLedger truckId={truckId} columns={ledgerColumns(comparison, plan)} chosen={plan?.offer.id ?? null} />
-        <section className="load-way">
-          <div className="stage"><TripMap truckId={truckId} legs={trip.legs} stops={trip.stops} /></div>
+        <Tile icon={<Wallet />} title="What each way home earns">
+          <TripLedger truckId={truckId} columns={ledgerColumns(comparison, plan)} chosen={plan?.offer.id ?? null} />
+        </Tile>
+        <div className="stack">
+          <Tile icon={<Map />} title="The way" className="load-way" isFlush>
+            <div className="stage"><TripMap truckId={truckId} legs={trip.legs} stops={trip.stops} /></div>
+          </Tile>
           {plan && (
-            <Facts
-              rows={[
-                ["Pickup", hours(plan.offer.pickup)],
-                ["Delivery", hours(plan.offer.delivery)],
-                ["Weight", `${plan.offer.pounds.toLocaleString("en-US")} pounds`],
-              ]}
-            />
+            <Tile icon={<Clock />} title="At the docks">
+              <Facts
+                rows={[
+                  ["Pickup", hours(plan.offer.pickup)],
+                  ["Delivery", hours(plan.offer.delivery)],
+                  ["Weight", `${plan.offer.pounds.toLocaleString("en-US")} pounds`],
+                ]}
+              />
+            </Tile>
           )}
-        </section>
+        </div>
       </div>
       {isBooked && <p className="load-booked" role="status">Booked for truck {truckId}. Call {mail ? `${mail.sender} at ` : ""}{plan.offer.broker} to confirm.</p>}
     </>

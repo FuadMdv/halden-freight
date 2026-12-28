@@ -25,9 +25,9 @@ export function OffersBoard({ truckId, plans, empty, bookedId, mailIds }: Offers
   const source = ({ id, broker }: Offer) => `${broker}${id === bookedId ? ", booked" : mailIds.includes(id) ? ", from an email" : ""}`;
   const way = (id: string) => ({ isChosen: id === chosenId, onChoose: () => setChosenId(id), href: `/loads/${id}?truck=${truckId}` });
   return (
-    <div className="offers">
-      <div className="stage"><LoadsMap truckId={truckId} chosen={chosen?.trip ?? empty} plans={fitting} /></div>
-      <ul>
+    <div className="stage scene" data-tall>
+      <LoadsMap truckId={truckId} chosen={chosen?.trip ?? empty} plans={fitting} />
+      <ul className="float offers">
         {fitting.map(({ offer, trip, gain }) => <WayHome key={offer.id} {...way(offer.id)} name={route(offer)} source={source(offer)} trip={trip} gain={gain} />)}
         <WayHome {...way(EMPTY_WAY)} name="Go home empty" source="No load" trip={empty} gain={0} />
         {blocked.map((plan) => <li key={plan.offer.id} className="offer-blocked"><span>{route(plan.offer)}, {dollars(plan.offer.pays)}</span><b>{plan.reason}</b></li>)}
@@ -51,7 +51,7 @@ function WayHome({ name, source, trip, gain, isChosen, onChoose, href }: WayHome
       </button>
       {isChosen && (
         <div>
-          <p>Pays {dollars(pays)}, costs {dollars(pays - result)}<small>Compared with going home empty</small></p>
+          <p>Pays {dollars(pays)}<small>Costs {dollars(pays - result)}</small></p>
           <Link className="btn btn-primary" href={href}>Open <ArrowRight /></Link>
         </div>
       )}

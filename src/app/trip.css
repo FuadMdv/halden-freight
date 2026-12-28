@@ -17,21 +17,7 @@
 .facts dd { text-align: right; white-space: nowrap; }
 .facts dd small { display: block; color: inherit; }
 
-/* The trucks that stopped empty. Pick one to change the whole screen. */
-.truck-switch { display: flex; flex: none; gap: 4px; padding: 5px; border-radius: 17px; background: #f0f0f0; }
-.truck-switch > * { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 11px; padding: 8px 18px 8px 14px; border: 0; border-radius: 12px; background: none; text-align: left; text-decoration: none; line-height: 1.25; }
-.truck-switch > :hover { background: #e6e6e6; }
-.truck-switch > :is([aria-pressed="true"], [aria-current="true"]) { background: var(--paper); box-shadow: 0 1px 4px rgb(0 0 0 / 0.1); }
-.truck-switch svg { width: 24px; height: 24px; }
-.truck-switch b, .truck-switch small { display: block; }
-.truck-switch small { color: var(--ink-2); }
-
 /* A broker email with the words the AI read marked in it. */
 .mail-text { margin-top: 18px; font-size: 15px; line-height: 1.6; white-space: pre-line; }
 .mail-text mark { padding: 1px 3px; border-radius: 4px; background: #e2e2e2; color: inherit; }
 .mail-note { margin-top: 14px; font-size: 14px; color: var(--ink-3); }
-
-@media (max-width: 860px) {
-  .truck-switch > * { flex: 1; display: block; padding: 8px 4px; text-align: center; }
-  .truck-switch svg { display: none; }
-}

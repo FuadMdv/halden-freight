@@ -13,8 +13,6 @@ type ShellProps = { company: string; mark: ReactNode; menu: NavItem[]; person: R
 export function Shell({ company, mark, menu, person, children }: ShellProps) {
   const path = usePathname();
   const isOpen = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-  // Today draws its own scene from edge to edge. Other pages lie on a white sheet.
-  const isFull = path === "/";
 
   const link = ({ href, label, icon, count }: NavItem) => (
     <Link key={href} href={href} className="nav-item" title={label} aria-current={isOpen(href) ? "page" : undefined}>
@@ -31,7 +29,7 @@ export function Shell({ company, mark, menu, person, children }: ShellProps) {
         <nav className="chips" aria-label="Pages">{menu.map(link)}</nav>
         {person}
       </header>
-      <main className="main" data-full={isFull || undefined}>{isFull ? children : <div className="page">{children}</div>}</main>
+      <main className="main"><div className="page">{children}</div></main>
       {/* On a phone the chips become a tab bar. */}
       <nav className="tabbar" aria-label="Pages">{menu.map(link)}</nav>
     </div>

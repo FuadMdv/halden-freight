@@ -8,6 +8,7 @@ import { dollars, signed } from "@/lib/money";
 import { placeName } from "@/lib/places";
 import type { BoardRow } from "@/server/views";
 import { MailText } from "../MailText";
+import { CardFacts } from "../ui";
 import { useBooking } from "../useBooking";
 
 type LoadCardProps = { row: BoardRow; nextTruck: string | null; onChoose: (truckId: string) => void };
@@ -19,16 +20,16 @@ export function LoadCard({ row, nextTruck, onChoose }: LoadCardProps) {
   const mail = row.state === "inbound" ? null : row.mail;
 
   return (
-    <aside className="load-card" aria-label={`Truck ${row.truckId}`}>
+    <aside className="float" aria-label={`Truck ${row.truckId}`}>
       <header>
         <i>{plan ? <Package /> : <Truck />}</i>
         <b>{plan ? plan.offer.broker : row.state === "inbound" ? (row.carrying ?? "Nothing on board") : "No load worth taking"}</b>
         {mail && <button onClick={() => setMailOpen(!isMailOpen)} aria-pressed={isMailOpen} aria-label={isMailOpen ? "Close the email" : "Read the email"} title={isMailOpen ? "Close the email" : "Read the email"}>{isMailOpen ? <X /> : <Mail />}</button>}
       </header>
-      {mail && isMailOpen ? <div className="load-card-mail"><MailText text={mail.text} quotes={mail.quotes} isSample /></div> : (
+      {mail && isMailOpen ? <div className="float-mail"><MailText text={mail.text} quotes={mail.quotes} isSample /></div> : (
         <>
           {plan && <p className="gain"><strong>{signed(plan.gain)}</strong>more than going home empty</p>}
-          <dl>{factsOf(row).map(([icon, name, value]) => <div key={name}>{icon}<dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+          <CardFacts rows={factsOf(row)} />
         </>
       )}
       <Decision row={row} nextTruck={nextTruck} onChoose={onChoose} />

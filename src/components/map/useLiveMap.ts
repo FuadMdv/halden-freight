@@ -21,7 +21,13 @@ export function useLiveMap() {
     live.touchZoomRotate.disableRotation();
     live.on("move", () => redraw((n) => n + 1));
     live.on("style.load", () => setMap(live));
-    return () => live.remove();
+    // The library does not notice the first change of its box, so the map follows the box here.
+    const watch = new ResizeObserver(() => live.resize());
+    watch.observe(box.current!);
+    return () => {
+      watch.disconnect();
+      live.remove();
+    };
   }, []);
 
   const place: PlaceOnMap = (id: PlaceId) => {

@@ -1,9 +1,10 @@
 /* My trip: the road on the left, the plan of the driver step by step on the right. */
 
-.my-trip { flex: 1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; }
-.my-trip .stage { min-height: 390px; border-radius: 18px; }
+.my-trip { flex: 1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px; }
+.my-trip .stage { min-height: 320px; }
+.my-trip .tiles dd { font-size: 24px; }
 
-.plan { margin: 8px 0 0; padding: 0; list-style: none; }
+.plan { margin: 0; padding: 0; list-style: none; }
 .plan li { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 44px; align-content: start; padding-bottom: 30px; line-height: 1.35; }
 .plan time { text-align: right; color: var(--ink-2); white-space: nowrap; }
 .plan b, .plan small { display: block; }
@@ -16,13 +17,7 @@
 .plan [data-kind="drive"]:not(:last-child)::after { border-color: var(--accent); }
 .plan li:last-child { padding-bottom: 0; }
 
-.my-delivery { margin-bottom: 30px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
-.my-delivery .paper-form { margin-top: 18px; }
-
-.my-hours { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); }
-.my-hours summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; }
-.my-hours summary::-webkit-details-marker { display: none; }
-.my-hours[open] summary svg { transform: rotate(180deg); }
+.my-delivery .paper-form { margin-top: 16px; }
 
 @media (max-width: 1100px) {
   .my-trip { grid-template-columns: minmax(0, 1fr); }

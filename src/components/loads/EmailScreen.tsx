@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowLeft, Clock, DollarSign, Eraser, MapPin, Pencil, ScanText, Truck } from "lucide-react";
+import { ArrowLeft, Clock, DollarSign, Eraser, ListChecks, Mail, MapPin, Package, Pencil, ScanText, Truck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import type { DraftFact, EmailResult } from "@/lib/draft";
 import { MailText } from "../MailText";
-import { PageHead } from "../ui";
+import { PageHead, Tile } from "../ui";
 import { useSend } from "../useSend";
 import { LoadForm } from "./LoadForm";
 
@@ -41,25 +41,25 @@ export function EmailScreen({ truckId, sampleEmail }: { truckId: string; sampleE
       </PageHead>
       {result && (
         <div className="email">
-          <div className="email-text"><MailText text={result.email} quotes={Object.values(result.sources)} openQuote={openFact ? result.sources[openFact] : undefined} isSample={result.isSavedExample} /></div>
-          <LoadForm truckId={truckId} result={result} onOpenFact={setOpenFact} />
+          <Tile icon={<Mail />} title="The email" className="email-text"><MailText text={result.email} quotes={Object.values(result.sources)} openQuote={openFact ? result.sources[openFact] : undefined} isSample={result.isSavedExample} /></Tile>
+          <Tile icon={<Package />} title="The load in it"><LoadForm truckId={truckId} result={result} onOpenFact={setOpenFact} /></Tile>
         </div>
       )}
-      {isByHand && <LoadForm truckId={truckId} result={null} />}
+      {isByHand && <Tile icon={<Package />} title="The load"><LoadForm truckId={truckId} result={null} /></Tile>}
       {!result && !isByHand && (
         <form action={read} className="email-paste">
-          <textarea className="field" aria-label="Email from the broker" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Paste the email here" />
-          <section className="email-looks">
-            <h2>What the AI looks for</h2>
+          <Tile icon={<Mail />} title="The email" side={email && <button type="button" className="btn" onClick={() => setEmail("")}><Eraser /> Clear</button>}>
+            <textarea aria-label="Email from the broker" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Paste the email here" />
+            {error && <p className="bad" role="alert">{error}</p>}
+            <div className="actions">
+              <button className="btn btn-primary" disabled={isSending || !email.trim()}><ScanText /> {isSending ? "Reading" : "Read the email"}</button>
+              <button type="button" className="btn" onClick={() => setByHand(true)}><Pencil /> Type it in</button>
+            </div>
+          </Tile>
+          <Tile icon={<ListChecks />} title="What the AI looks for" className="email-looks">
             <ul>{LOOKS_FOR.map(({ Icon, what, why }) => <li key={what}><Icon /><b>{what}</b><span>{why}</span></li>)}</ul>
             <p className="quiet">You check every fact before the load is saved.</p>
-          </section>
-          {error && <p className="bad" role="alert">{error}</p>}
-          <div className="actions">
-            <button className="btn btn-primary" disabled={isSending || !email.trim()}><ScanText /> {isSending ? "Reading" : "Read the email"}</button>
-            {email && <button type="button" className="btn" onClick={() => setEmail("")}><Eraser /> Clear</button>}
-            <button type="button" className="btn" onClick={() => setByHand(true)}><Pencil /> Type it in</button>
-          </div>
+          </Tile>
         </form>
       )}
     </>

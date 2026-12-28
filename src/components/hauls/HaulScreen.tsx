@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Receipt } from "lucide-react";
+import { ArrowLeft, Banknote, Clock, PackageCheck, PenLine, Receipt, Route, Truck } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +11,7 @@ import { dollars } from "@/lib/money";
 import { placeName } from "@/lib/places";
 import type { HaulView } from "@/server/haulViews";
 import { InvoiceLines } from "../invoices/InvoiceLines";
-import { Facts, PageHead } from "../ui";
+import { Facts, PageHead, Tile } from "../ui";
 import { useSend } from "../useSend";
 import { PaperForm } from "./PaperForm";
 
@@ -24,23 +24,25 @@ export function HaulScreen({ view, isManager }: { view: HaulView; isManager: boo
   const { dock, paper } = haul;
   return (
     <>
-      <PageHead title={`${placeName(haul.from)} to ${placeName(haul.to)}`} note={`${haul.cargo} for ${haul.customer}`}>
+      <PageHead
+        title={`${placeName(haul.from)} to ${placeName(haul.to)}`}
+        note={`${haul.cargo} for ${haul.customer}`}
+        figures={[
+          { icon: <Route />, name: "Miles", value: legs[0].route.miles },
+          { icon: <Banknote />, name: "Pays", value: dollars(haul.pays) },
+          { icon: <Clock />, name: dock ? "Delivered" : "Expected", value: when(dock?.left ?? view.at) },
+        ]}
+      >
         <Link className="btn" href="/trips"><ArrowLeft /> All trips</Link>
       </PageHead>
       <div className="haul">
-        <div className="haul-steps">
-          <section>
-            <h2>{dock ? "Delivered" : `On the road with truck ${haul.truckId}`}</h2>
+        <div className="stack">
+          <Tile icon={dock ? <PackageCheck /> : <Truck />} title={dock ? "Delivered" : "On the road"} side={`Truck ${haul.truckId}`}>
             {dock
-              ? <Facts rows={[["Truck", `${haul.truckId}, ${driver}`], ["Arrived", when(dock.arrived)], ["Left", when(dock.left)], ["Time at the dock", duration(dockMinutes(dock))]]} />
+              ? <Facts rows={[["Driver", driver], ["Arrived", when(dock.arrived)], ["Left", when(dock.left)], ["Time at the dock", duration(dockMinutes(dock))]]} />
               : <WayToMoney view={view} />}
-          </section>
-          {dock && (
-            <section>
-              <h2>Signed paper</h2>
-              {paper ? <PaperFacts paper={paper} /> : <PaperForm haulId={haul.id} />}
-            </section>
-          )}
+          </Tile>
+          {dock && <Tile icon={<PenLine />} title="Signed paper">{paper ? <PaperFacts paper={paper} /> : <PaperForm haulId={haul.id} />}</Tile>}
           {paper && <InvoiceStep view={view} isManager={isManager} />}
         </div>
         <div className="stage"><TripMap truckId={haul.truckId} legs={legs} stops={stops} truckAt={truckAt} /></div>
@@ -85,16 +87,14 @@ function InvoiceStep({ view: { haul, waiting, invoice }, isManager }: { view: Ha
 
   if (invoice) {
     return (
-      <section>
-        <h2>Invoice {invoice.number}</h2>
+      <Tile icon={<Receipt />} title={`Invoice ${invoice.number}`} className="haul-invoice">
         <InvoiceLines {...invoice} />
         <Link className="btn" href={`/invoices/${invoice.number}`}><Receipt /> Open the invoice</Link>
-      </section>
+      </Tile>
     );
   }
   return (
-    <section>
-      <h2>Invoice</h2>
+    <Tile icon={<Receipt />} title="Invoice" className="haul-invoice">
       <InvoiceLines pays={haul.pays} waiting={waiting} takenOff={takenOff} />
       {waiting > 0 && <p className="quiet">The first {TERMS.freeWaitMinutes / 60} hours at a dock are free, then {dollars(TERMS.waitPerHour)} an hour.</p>}
       {hasProblem && canInvoice && (
@@ -106,6 +106,6 @@ function InvoiceStep({ view: { haul, waiting, invoice }, isManager }: { view: Ha
       {canInvoice
         ? <button className="btn btn-primary" onClick={create} disabled={isSending}><Receipt /> Create invoice</button>
         : <p className="quiet">The operations manager decides on trips with a problem.</p>}
-    </section>
+    </Tile>
   );
 }

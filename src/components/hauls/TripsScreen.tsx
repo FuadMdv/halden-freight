@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, Clock, FileQuestion, Package, Receipt, Route, Truck, UserRound } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -10,7 +10,7 @@ import { dollars } from "@/lib/money";
 import { placeName } from "@/lib/places";
 import { oneWay } from "@/lib/route";
 import type { HaulRow } from "@/server/haulViews";
-import { PageHead } from "../ui";
+import { CardFacts, PageHead } from "../ui";
 
 // The map library needs a browser.
 const TripMap = dynamic(() => import("../map/TripMap").then((m) => m.TripMap), { ssr: false });
@@ -40,26 +40,33 @@ export function TripsScreen({ trips }: { trips: HaulRow[] }) {
   return (
     <>
       <PageHead
-        title={ready.length ? `${plural(ready.length, "trip")} ready to invoice, ${dollars(ready.reduce((sum, t) => sum + t.pays, 0))}` : "Every trip with a signed paper is invoiced"}
+        title={ready.length ? `${dollars(ready.reduce((sum, t) => sum + t.pays, 0))} is ready to invoice` : "Every trip with a signed paper is invoiced"}
         note={missing ? `${plural(missing, "delivered trip")} still ${missing === 1 ? "has" : "have"} no signed paper.` : "All signed papers are here."}
-      >
-        <div className="tabs">
-          {FILTERS.map((f) => <button key={f.name} aria-pressed={f === filter} onClick={() => setFilter(f)}>{f.name} {trips.filter(f.fits).length}</button>)}
-        </div>
-      </PageHead>
-      {chosen ? (
-        <div className="trips">
-          <div className="trips-list">
-            {[...Map.groupBy(shown, dayOf)].map(([day, rows]) => (
-              <section key={day}>
-                <h2>{day}</h2>
-                <ul>{rows.map((trip) => <TripRow key={trip.id} trip={trip} isChosen={trip === chosen} onChoose={() => setChosenId(trip.id)} />)}</ul>
-              </section>
-            ))}
+        figures={[
+          { icon: <Truck />, name: "On the road", value: trips.filter(({ state }) => state === "road").length },
+          { icon: <FileQuestion />, name: "No paper", value: missing },
+          { icon: <Receipt />, name: "To invoice", value: ready.length },
+        ]}
+      />
+      <div className="trips">
+        <section className="tile" aria-label="Trips">
+          <div className="tabs">
+            {FILTERS.map((f) => <button key={f.name} aria-pressed={f === filter} onClick={() => setFilter(f)}>{f.name}</button>)}
           </div>
-          <ChosenTrip trip={chosen} />
-        </div>
-      ) : <p className="quiet">Nothing is waiting here.</p>}
+          <div className="tile-body">
+            <div className="trips-list">
+              {!chosen && <p className="quiet">Nothing is waiting here.</p>}
+              {[...Map.groupBy(shown, dayOf)].map(([day, rows]) => (
+                <section key={day}>
+                  <h2>{day}</h2>
+                  <ul>{rows.map((trip) => <TripRow key={trip.id} trip={trip} isChosen={trip === chosen} onChoose={() => setChosenId(trip.id)} />)}</ul>
+                </section>
+              ))}
+            </div>
+          </div>
+        </section>
+        {chosen && <ChosenTrip trip={chosen} />}
+      </div>
     </>
   );
 }
@@ -87,17 +94,27 @@ function TripRow({ trip, isChosen, onChoose }: { trip: HaulRow; isChosen: boolea
 }
 
 function ChosenTrip({ trip }: { trip: HaulRow }) {
-  const { href, truckId, customer, from, to, state, at, truckAt } = trip;
+  const { href, truckId, driver, customer, from, to, pays, state, at, truckAt } = trip;
   const isAhead = state === "road" || state === "booked";
   // The map redraws its line when the way changes, not on every render.
   const way = useMemo(() => oneWay(from, to, at), [from, to, at]);
   return (
-    <div className="trips-chosen">
-      <div className="stage"><TripMap truckId={truckId} legs={way.legs} stops={way.stops} truckAt={truckAt} /></div>
-      <div className="trips-card">
-        <div><b>{customer}</b><small>{isAhead ? "Expected" : "Delivered"} {when(at)}, {way.legs[0].route.miles} miles</small></div>
-        <Link className="btn btn-primary" href={href}>Open trip <ArrowRight /></Link>
-      </div>
+    <div className="stage trips-chosen">
+      <TripMap truckId={truckId} legs={way.legs} stops={way.stops} truckAt={truckAt} hasCard />
+      <aside className="float" aria-label={`Trip for ${customer}`}>
+        <header><i><Package /></i><b>{customer}</b></header>
+        <p className="gain"><strong>{dollars(pays)}</strong>{STATUS[state].toLowerCase()}</p>
+        <CardFacts
+          rows={[
+            [<UserRound key="driver" />, "Driver", driver],
+            [<ArrowUp key="from" />, "Pick up", placeName(from)],
+            [<ArrowDown key="to" />, "Deliver", placeName(to)],
+            [<Clock key="at" />, isAhead ? "Expected" : "Delivered", when(at)],
+            [<Route key="miles" />, "Miles", way.legs[0].route.miles],
+          ]}
+        />
+        <footer><Link className="btn btn-primary" href={href}>Open trip <ArrowRight /></Link></footer>
+      </aside>
     </div>
   );
 }

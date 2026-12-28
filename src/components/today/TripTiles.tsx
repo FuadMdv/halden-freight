@@ -1,28 +1,14 @@
 import { Fuel, Gauge, MoonStar, Route, Scale, Wallet } from "lucide-react";
-import type { ReactNode } from "react";
 import { dollars } from "@/lib/money";
 import type { BoardRow } from "@/server/views";
-
-type Tile = { name: string; icon: ReactNode; value: string; rest?: string };
+import { FigureTiles, type Figure } from "../ui";
 
 /** The trip of the chosen truck in four figures. */
-export function TripTiles({ row }: { row: BoardRow }) {
-  return (
-    <dl className="tiles">
-      {tilesOf(row).map(({ name, icon, value, rest }) => (
-        <div key={name}>
-          <dt>{name}</dt>
-          <i>{icon}</i>
-          <dd>{value}{rest && <small>{rest}</small>}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
+export const TripTiles = ({ row }: { row: BoardRow }) => <FigureTiles figures={figuresOf(row)} />;
 
-function tilesOf(row: BoardRow): Tile[] {
-  const driving: Tile = { name: "Driving left today", icon: <Gauge />, value: (row.drivingLeft / 60).toFixed(1), rest: " h" };
-  const nights: Tile = { name: "Nights on the road", icon: <MoonStar />, value: String(row.nights) };
+function figuresOf(row: BoardRow): Figure[] {
+  const driving: Figure = { name: "Driving left today", icon: <Gauge />, value: (row.drivingLeft / 60).toFixed(1), rest: " h" };
+  const nights: Figure = { name: "Nights on the road", icon: <MoonStar />, value: String(row.nights) };
   if (row.state === "inbound") return [{ name: "Miles to the yard", icon: <Route />, value: String(row.miles), rest: " mi" }, driving, nights];
 
   const plan = row.state === "booked" ? row.plan : row.best;

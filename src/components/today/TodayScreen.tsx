@@ -2,11 +2,12 @@
 
 import { ArrowRightLeft, HandCoins, Truck } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { when } from "@/lib/clock";
 import { dollars } from "@/lib/money";
 import { placeName } from "@/lib/places";
 import type { BoardRow, TodayView } from "@/server/views";
+import { PageHead } from "../ui";
 import { LoadCard } from "./LoadCard";
 import { SpareTime } from "./SpareTime";
 import { TripTiles } from "./TripTiles";
@@ -24,38 +25,26 @@ export function TodayScreen({ rows, trucksOut, trucksTotal, openGain }: TodayVie
   const nextWaiting = waiting.find((r) => r !== row);
 
   return (
-    <div className="today">
-      <header className="today-head">
-        <div>
-          <h1>{title}</h1>
-          <p>{note}</p>
-        </div>
-        <dl className="today-stats">
-          <Stat icon={<Truck />} name="Trucks out" value={trucksOut} of={trucksTotal} />
-          <Stat icon={<ArrowRightLeft />} name="Need a load" value={waiting.length} />
-          <Stat icon={<HandCoins />} name="Still to earn" value={dollars(openGain)} />
-        </dl>
-      </header>
-      <div className="stage">
+    <>
+      <PageHead
+        title={title}
+        note={note}
+        figures={[
+          { icon: <Truck />, name: "Trucks out", value: trucksOut, rest: `/${trucksTotal}` },
+          { icon: <ArrowRightLeft />, name: "Need a load", value: waiting.length },
+          { icon: <HandCoins />, name: "Still to earn", value: dollars(openGain) },
+        ]}
+      />
+      <div className="stage scene">
         <FleetMap rows={rows} chosen={row} onChoose={setChosen} />
         <LoadCard key={row.truckId} row={row} nextTruck={nextWaiting?.truckId ?? null} onChoose={setChosen} />
       </div>
       <TruckStrip rows={rows} chosen={row} onChoose={setChosen} />
-      <div className="today-foot">
+      <div className="pair">
         <TripTiles row={row} />
         <SpareTime row={row} />
       </div>
-    </div>
-  );
-}
-
-function Stat({ icon, name, value, of }: { icon: ReactNode; name: string; value: ReactNode; of?: number }) {
-  return (
-    <div>
-      <i>{icon}</i>
-      <dt>{name}</dt>
-      <dd>{value}{of !== undefined && <small>/{of}</small>}</dd>
-    </div>
+    </>
   );
 }
 

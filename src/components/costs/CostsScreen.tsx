@@ -1,19 +1,20 @@
 "use client";
 
-import { Save } from "lucide-react";
+import { Fuel, Route, Save, SlidersHorizontal } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { perMile } from "@/lib/money";
 import { FUEL_AREAS, type FuelArea } from "@/lib/places";
 import type { CostBook } from "@/lib/trip";
 import type { OpenWork } from "@/server/views";
-import { PageHead } from "../ui";
+import { PageHead, Tile } from "../ui";
 import { useSend } from "../useSend";
 import { BestLoads } from "./BestLoads";
-import { MileCost } from "./MileCost";
+import { averageDiesel, centsOfMile, MileCost } from "./MileCost";
 
 // The map library needs a browser.
-const FuelMap = dynamic(() => import("./FuelMap").then((m) => m.FuelMap), { ssr: false, loading: () => <div className="stage fuel-map" /> });
+const FuelMap = dynamic(() => import("./FuelMap").then((m) => m.FuelMap), { ssr: false, loading: () => <div className="road-map" /> });
 
 type Draft = Record<FuelArea | "driverPerMile" | "wearPerMile" | "nightOut", string>;
 
@@ -74,17 +75,19 @@ export function CostsScreen({ costs, work, canChange }: CostsScreenProps) {
 
   return (
     <form action={save} className="costs">
-      <PageHead title="What a mile costs" note={canChange ? undefined : "Only the operations manager can change these."}>
+      <PageHead title="What a mile costs" note={canChange ? "Type a new price on the map and see what it does to today." : "Only the operations manager can change these."} figures={[
+        { icon: <Fuel />, name: "Average diesel", value: perMile(averageDiesel(preview)) },
+        { icon: <Route />, name: "Empty mile", value: perMile(centsOfMile(preview, false).total / 100) },
+      ]}>
         {canChange && <button className="btn btn-primary" disabled={!isChanged || isSending}><Save /> Save costs</button>}
       </PageHead>
       {error && <p className="bad" role="alert">{error}</p>}
-      <div className="costs-map">
-        <h2>Diesel, a gallon</h2>
+      <div className="stage scene fuel-map">
         <FuelMap>{(area) => input(area, area)}</FuelMap>
-      </div>
-      <div className="costs-mile">
         <MileCost saved={costs} draft={preview} />
-        <div className="price-list">{RATES.map(([key, label]) => input(key, label))}</div>
+      </div>
+      <div className="pair">
+        <Tile icon={<SlidersHorizontal />} title="Our own rates"><div className="price-list">{RATES.map(([key, label]) => input(key, label))}</div></Tile>
         <BestLoads work={work} saved={costs} draft={preview} isChanged={isChanged} />
       </div>
     </form>

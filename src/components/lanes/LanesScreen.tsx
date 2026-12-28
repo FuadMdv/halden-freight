@@ -1,5 +1,6 @@
 "use client";
 
+import { ChartColumn, HandCoins, Route, TrendingDown, Truck } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { NOW, shortDate } from "@/lib/clock";
@@ -8,7 +9,7 @@ import { dollars, signed } from "@/lib/money";
 import { placeName } from "@/lib/places";
 import { oneWay } from "@/lib/route";
 import type { LaneMonth } from "@/server/views";
-import { PageHead } from "../ui";
+import { PageHead, Tile } from "../ui";
 import { LaneChart } from "./LaneChart";
 
 // The map library needs a browser.
@@ -28,18 +29,27 @@ export function LanesScreen({ months }: { months: LaneMonth[] }) {
   const chosen = lanes.find((lane) => laneId(lane) === chosenId) ?? topPay;
   const rank = lanes.indexOf(topPay);
 
+  const tabs = (
+    <div className="tabs">
+      {months.map((m) => <button key={m.month} aria-pressed={m.month === month} onClick={() => setMonth(m.month)}>{m.month}</button>)}
+    </div>
+  );
+
   return (
     <>
       <PageHead
         title={`${laneName(lanes[0])} earned the most`}
         note={rank === 0 ? "It also had the highest pay." : `The lane with the highest pay, ${laneName(topPay)}, came ${ORDINALS[rank]}.`}
-      >
-        <div className="tabs">
-          {months.map((m) => <button key={m.month} aria-pressed={m.month === month} onClick={() => setMonth(m.month)}>{m.month}</button>)}
-        </div>
-      </PageHead>
+        figures={[
+          { icon: <Truck />, name: `Trips in ${month}`, value: lanes.reduce((sum, lane) => sum + lane.trips.length, 0) },
+          { icon: <TrendingDown />, name: "Lost money", value: lanes.filter((lane) => lane.averageGain < 0).length, rest: `/${lanes.length}` },
+          { icon: <HandCoins />, name: "Best lane", value: signed(lanes[0].averageGain) },
+        ]}
+      />
       <div className="lanes">
-        <LaneChart lanes={lanes} chosen={laneId(chosen)} onChoose={setChosenId} />
+        <Tile icon={<ChartColumn />} title="An average trip on each lane" className="lanes-chart" side={tabs}>
+          <LaneChart lanes={lanes} chosen={laneId(chosen)} onChoose={setChosenId} />
+        </Tile>
         <LaneDetails lane={chosen} />
       </div>
     </>
@@ -51,9 +61,8 @@ function LaneDetails({ lane }: { lane: Lane }) {
   const { from, to } = lane;
   const way = useMemo(() => oneWay(from, to, NOW), [from, to]);
   return (
-    <section className="lane" aria-label={laneName(lane)}>
+    <Tile icon={<Route />} title={laneName(lane)} side={`${way.legs[0].route.miles} mi`} className="lane" isFlush>
       <div className="stage"><LaneMap legs={way.legs} stops={way.stops} /></div>
-      <h2>{laneName(lane)}, {way.legs[0].route.miles} miles</h2>
       <table className="table">
         <thead><tr><th>Trip</th><th className="num">Paid</th><th className="num">Earned</th></tr></thead>
         <tbody>
@@ -66,6 +75,6 @@ function LaneDetails({ lane }: { lane: Lane }) {
           ))}
         </tbody>
       </table>
-    </section>
+    </Tile>
   );
 }

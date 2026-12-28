@@ -1,11 +1,11 @@
 /* Lanes: a column for every lane, and the trips of the chosen one beside them. */
 
-.lanes { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; }
-.lane { display: flex; flex-direction: column; }
-.lane .stage { flex: 1; min-height: 320px; margin-bottom: 22px; border-radius: 18px; }
-.lane .table { margin-top: 14px; }
+.lanes { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 12px; }
+.lane .stage { flex: 1; min-height: 300px; }
+.lane .table { width: calc(100% - 36px); margin: 16px 18px 8px; }
+.lanes-chart .tile-body { display: flex; }
 
-.lane-chart { display: flex; flex-direction: column; }
+.lane-chart { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .lane-legend { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; color: var(--ink-2); }
 .lane-legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 9px; border-radius: 4px; vertical-align: -2px; }
 .lane-chart i[data-kind="pay"], .lane-legend [data-kind="pay"]::before { background: #e6e6e6; box-shadow: inset 0 0 0 1px #dadada; }
@@ -48,10 +48,5 @@ button:is(:hover, :focus-visible, [aria-pressed="true"]) .lane-tip { opacity: 1;
 
 @media (max-width: 1100px) {
   .lanes { grid-template-columns: minmax(0, 1fr); }
-  .lane .stage { flex: none; height: 390px; }
-}
-
-@media (max-width: 860px) {
-  .lane .stage { height: 300px; }
-  .lane .road-map { height: 100%; }
+  .lane .stage { flex: none; height: 320px; }
 }

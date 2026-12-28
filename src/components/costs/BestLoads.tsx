@@ -1,9 +1,11 @@
+import { HandCoins } from "lucide-react";
 import { assignLoads, compareLoads } from "@/lib/compare";
 import { signed } from "@/lib/money";
 import { placeName } from "@/lib/places";
 import type { CostBook } from "@/lib/trip";
 import type { OpenWork } from "@/server/views";
 import { TruckMark } from "../marks";
+import { Tile } from "../ui";
 
 const bestLoads = ({ trucks, offers }: OpenWork, book: CostBook) =>
   assignLoads(trucks.map(({ truckId, truck }) => ({ truckId, comparison: compareLoads(truck, offers, book) })));
@@ -12,11 +14,10 @@ const bestLoads = ({ trucks, offers }: OpenWork, book: CostBook) =>
 export function BestLoads({ work, saved, draft, isChanged }: { work: OpenWork; saved: CostBook; draft: CostBook; isChanged: boolean }) {
   const before = bestLoads(work, saved);
   const after = bestLoads(work, draft);
-  if (!work.trucks.length) return <p className="quiet">Every truck has a load.</p>;
+  if (!work.trucks.length) return <Tile icon={<HandCoins />} title="Best loads"><p className="quiet">Every truck has a load.</p></Tile>;
 
   return (
-    <section>
-      <h2>{isChanged ? "If you save, the best loads earn" : "What the best loads earn today"}</h2>
+    <Tile icon={<HandCoins />} title={isChanged ? "If you save, the best loads earn" : "What the best loads earn today"}>
       <ul className="best-loads">
         {work.trucks.map(({ truckId }) => {
           const plan = after.get(truckId);
@@ -30,6 +31,6 @@ export function BestLoads({ work, saved, draft, isChanged }: { work: OpenWork; s
           );
         })}
       </ul>
-    </section>
+    </Tile>
   );
 }

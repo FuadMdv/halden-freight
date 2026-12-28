@@ -2,31 +2,31 @@
 
 /* ---------- Trips ---------- */
 
-.trips { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 32px; align-items: start; }
-.trips-list { display: grid; gap: 26px; }
-.trips-list h2 { margin-bottom: 8px; }
-.trips-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 16px; width: calc(100% + 24px); margin-inline: -12px; padding: 11px 12px; border: 0; border-radius: 12px; background: none; line-height: 1.4; text-align: left; text-decoration: none; }
+.trips { flex: 1; display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 12px; min-height: 580px; }
+.trips .tabs { margin-bottom: 6px; border-radius: 14px; }
+.trips .tabs button { flex: 1; height: 38px; }
+/* The list scrolls in its tile, so the map beside it never leaves the window. */
+.trips-list { position: absolute; inset: 0; display: grid; align-content: start; gap: 18px; padding: 14px 8px; overflow-y: auto; scrollbar-width: thin; }
+.trips-list h2 { margin: 0 12px 6px; font-size: 16px; font-weight: 400; color: var(--ink-3); }
+.trips-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 16px; width: 100%; padding: 11px 12px; border: 0; border-radius: 12px; background: none; line-height: 1.4; text-align: left; text-decoration: none; }
 .trips-row > :nth-child(even) { text-align: right; }
-.trips-row b { font-weight: 500; }
 .trips-row span { font-size: 15px; }
 .trips-row span:not([class]) { color: var(--ink-2); }
 .trips-row:hover { background: #f5f5f5; }
 .trips-row[aria-pressed="true"] { background: var(--signal); }
 .trips-row[aria-pressed="true"] span { color: var(--ink); }
 .trips-phone { display: none; }
-.trips-chosen { position: sticky; top: 26px; display: flex; flex-direction: column; gap: 18px; height: calc(100vh - 160px); min-height: 520px; }
-.trips-chosen .stage { flex: 1; border-radius: 18px; }
-.trips-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.trips-card b { display: block; font-size: 18px; font-weight: 500; }
+.trips-chosen, .haul > .stage, .my-trip > .stage { border: 1px solid #fff; border-radius: 20px; }
+.trips-chosen .float { top: 14px; left: 14px; width: 330px; max-height: calc(100% - 28px); }
 
 /* ---------- One trip ---------- */
 
-.haul { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; }
-.haul .stage { min-height: 460px; border-radius: 18px; }
-.haul-steps { display: grid; align-content: start; gap: 34px; }
-.haul-steps section { display: grid; justify-items: start; gap: 14px; }
-.haul-steps section > :not(.btn) { width: 100%; }
-.haul-steps :is(.facts, .steps), .invoice .facts { margin: 0; }
+.haul { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 12px; }
+.haul > .stage { min-height: 460px; }
+.haul :is(.facts, .steps) { margin: 0; }
+.tile .facts div:first-child { padding-top: 0; border-top: 0; }
+.tile .facts div:last-child { padding-bottom: 0; }
+.haul-invoice .tile-body { display: grid; gap: 14px; }
 
 .paper-form { display: grid; justify-items: start; gap: 16px; }
 .paper-form > .field-label { width: 100%; }
@@ -36,17 +36,22 @@
 
 /* ---------- Invoices ---------- */
 
-.invoice-lines > p { display: flex; justify-content: space-between; align-items: baseline; padding-top: 12px; border-top: 1px solid var(--ink); }
+.invoice-lines > p { display: flex; justify-content: space-between; align-items: baseline; }
+.invoice-lines .facts + p { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ink); }
 .invoice-lines > p b { font-size: 26px; letter-spacing: -0.02em; }
 
-.debts { width: 290px; max-width: 100%; }
+.invoices-bar { display: flex; justify-content: space-between; gap: 12px; }
+.invoices-bar .debts { width: 290px; border-color: #fff; border-radius: 14px; background-color: #f4f4f4; }
 
-.piles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 28px 18px; align-items: start; }
-.piles-more { align-self: start; justify-self: start; width: fit-content; margin-top: 20px; }
-.piles h2 { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 17px; }
-.piles h2 span { font-weight: 400; }
-.piles ul { display: grid; gap: 10px; }
-.paper { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 13px 15px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--paper); box-shadow: 0 2px 6px rgb(0 0 0 / 0.04); line-height: 1.35; text-decoration: none; transition: transform 150ms, box-shadow 150ms; }
+/* A pile is a tray with papers on it. */
+.piles { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.pile { padding: 6px; border: 1px solid #fff; border-radius: 20px; background: #f4f4f4; }
+.pile header { padding: 10px 12px 14px; }
+.pile header h2 { font-size: 16px; font-weight: 400; color: var(--ink-3); }
+.pile header strong { display: block; font-size: 29px; line-height: 1.15; font-weight: 500; letter-spacing: -0.03em; }
+.pile ul { display: grid; gap: 6px; }
+.piles-more { align-self: start; }
+.paper { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 13px 15px; border-radius: 14px; background: var(--paper); line-height: 1.35; text-decoration: none; transition: transform 150ms, box-shadow 150ms; }
 .paper:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(0 0 0 / 0.09); }
 .paper small:nth-child(2) { text-align: right; }
 .paper :is(b, span) { grid-column: 1 / -1; }
@@ -56,7 +61,7 @@
 .paper em { align-self: end; font-size: 15px; font-style: normal; }
 
 /* The days of one invoice, from the day it was sent. Red is what runs past the due date. */
-.due-line { margin-bottom: 18px; padding-top: 12px; }
+.due-line { padding: 12px 4px 0; }
 .due-track { position: relative; height: 12px; border-radius: 6px; background: var(--line); }
 .due-track > span { position: absolute; inset-block: 0; }
 .due-used { left: 0; width: min(var(--due), var(--now)); border-radius: 6px; background: var(--ink); }
@@ -79,31 +84,29 @@
   @keyframes arrive { from { opacity: 0; translate: 0 -10px; } }
 }
 
-.invoice { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
-.invoice > section { display: grid; align-content: start; gap: 20px; }
-/* The bill is a sheet: the road we drove for it, then the sum. */
-.invoice > .invoice-sheet { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line-strong); border-radius: 18px; overflow: hidden; }
+.invoice { flex: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
 .invoice-sheet .stage { flex: 1; min-height: 300px; }
-.invoice-sheet > div:last-child { padding: 24px 26px 22px; border-top: 1px solid var(--line); }
-.invoice-sheet h2 { font-size: 20px; }
-.invoice-sheet .invoice-lines { margin-top: 20px; }
+.invoice-sheet .invoice-lines { padding: 18px 20px; }
 .invoice-sheet .invoice-lines b { font-size: 34px; line-height: 1.1; }
-.reminder { padding: 24px 26px; border-radius: 18px; background: #f4f4f4; line-height: 1.6; white-space: pre-line; }
+.invoice .facts { margin: 0; }
+.invoice .stack > :last-child { flex: 1; }
+.reminder { padding: 4px 4px 22px; line-height: 1.6; white-space: pre-line; }
 
 @media (max-width: 1320px) { .due-line [data-tight] { display: none; } }
 
 @media (max-width: 1100px) {
-  .haul, .invoice { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .haul, .invoice { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 1100px) { .trips { grid-template-columns: 340px minmax(0, 1fr); } }
 
 @media (max-width: 860px) {
-  .trips { grid-template-columns: minmax(0, 1fr); }
+  .trips { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .trips-chosen, .trips-wide { display: none; }
-  .trips-phone { display: grid; margin: 0; width: 100%; padding: 13px 0; border-top: 1px solid var(--line); border-radius: 0; }
-  .haul .stage { min-height: 390px; }
-  .invoice-sheet .stage { flex: none; height: 300px; }
-  .invoice-sheet > div:last-child { padding: 20px 18px; }
+  .trips-list { position: static; margin: -12px -14px; padding: 12px 4px; }
+  .trips-phone { display: grid; }
+  .haul > .stage { min-height: 320px; }
+  .invoices-bar { flex-direction: column; }
+  .invoices-bar .debts { width: 100%; }
   .due-line li { font-size: 15px; }
 }

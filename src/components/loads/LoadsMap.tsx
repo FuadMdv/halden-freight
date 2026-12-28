@@ -5,7 +5,8 @@ import type { RunnablePlan, Trip } from "@/lib/trip";
 import { TruckMark } from "../marks";
 import { RoadMap, type ClearSpace } from "../map/RoadMap";
 
-const CLEAR: ClearSpace = { top: 110, right: 90, bottom: 130, left: 90 };
+/** The list of loads lies on the left. */
+const CLEAR: ClearSpace = { top: 110, right: 150, bottom: 130, left: 560 };
 
 /** Every way home for one truck. The chosen one is blue, the others stay gray under it. */
 export function LoadsMap({ truckId, chosen, plans }: { truckId: string; chosen: Trip; plans: RunnablePlan[] }) {

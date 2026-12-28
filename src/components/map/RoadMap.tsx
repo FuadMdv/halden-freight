@@ -47,7 +47,11 @@ export function RoadMap({ legs, stops, others = NONE, clear, canZoom, truckAt, i
     const isPhone = matchMedia("(max-width: 860px)").matches;
     // The stops have labels of their own, and a name under the route would be hard to read.
     map.setFilter("city-names", cityNames(legs.flatMap((leg) => leg.route.places).map(placeName)));
-    map.fitBounds(area, { padding: isPhone ? (isLane ? PHONE_LANE_SPACE : PHONE_SPACE) : clear, maxZoom: 7.2, duration: isStill ? 0 : 700 });
+    const fit = (duration: number) => map.fitBounds(area, { padding: isPhone ? (isLane ? PHONE_LANE_SPACE : PHONE_SPACE) : clear, maxZoom: 7.2, duration });
+    const refit = () => fit(0);
+    fit(isStill ? 0 : 700);
+    map.on("resize", refit);
+    return () => void map.off("resize", refit);
   }, [map, legs, others, clear, isLane]);
 
   const start = truckAt ?? legs[0].from;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Banknote, Files, Hourglass } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { mondayOf, NOW, shortDate, type Instant } from "@/lib/clock";
@@ -17,19 +18,22 @@ export function InvoicesScreen({ view: { open, paid, debts, owed, late } }: { vi
 
   return (
     <>
-      <PageHead title={late ? `${dollars(late)} is late` : "Nobody is late"} note={`${dollars(owed)} is owed to us in total. Customers have 30 days to pay.`}>
+      <PageHead title={late ? `${dollars(late)} is late` : "Nobody is late"} note="Customers have 30 days to pay." figures={[
+        { icon: <Files />, name: "Unpaid", value: open.length },
+        { icon: <Hourglass />, name: "Past the 30 days", value: open.filter(isLate).length },
+        { icon: <Banknote />, name: "Owed to us", value: dollars(owed) },
+      ]} />
+      <div className="invoices-bar">
         <div className="tabs">
-          <button aria-pressed={!isPaidOpen} onClick={() => setPaidOpen(false)}>Unpaid {open.length}</button>
+          <button aria-pressed={!isPaidOpen} onClick={() => setPaidOpen(false)}>Unpaid</button>
           <button aria-pressed={isPaidOpen} onClick={() => { setPaidOpen(true); setCustomer(null); }}>Paid {paid.length}</button>
         </div>
-      </PageHead>
+        {!isPaidOpen && <CustomerPicker debts={debts} chosen={customer} onChoose={setCustomer} />}
+      </div>
       {isPaidOpen ? (
         <Piles piles={pilesOf(ofCustomer(paid), (i) => i.paidAt!, "Paid ")} />
       ) : (
-        <>
-          <CustomerPicker debts={debts} chosen={customer} onChoose={setCustomer} />
-          <Piles piles={[{ title: "Late", rows: ofCustomer(open).filter(isLate) }, ...pilesOf(ofCustomer(open).filter((i) => !isLate(i)), (i) => i.dueAt, "Due ")]} />
-        </>
+        <Piles piles={[{ title: "Late", rows: ofCustomer(open).filter(isLate) }, ...pilesOf(ofCustomer(open).filter((i) => !isLate(i)), (i) => i.dueAt, "Due ")]} />
       )}
     </>
   );
@@ -37,7 +41,7 @@ export function InvoicesScreen({ view: { open, paid, debts, owed, late } }: { vi
 
 const isLate = ({ daysLate }: InvoiceRow) => daysLate > 0;
 
-const TOP_OF_PILE = 2;
+const TOP_OF_PILE = 3;
 
 type Pile = { title: string; rows: InvoiceRow[] };
 
@@ -58,8 +62,8 @@ function Piles({ piles }: { piles: Pile[] }) {
     <>
       <div className="piles">
         {piles.filter(({ rows }) => rows.length > 0).map(({ title, rows }) => (
-          <section key={title}>
-            <h2 className={title === "Late" ? "bad" : undefined}>{title}<span>{dollars(rows.reduce((sum, i) => sum + i.total, 0))}</span></h2>
+          <section key={title} className="pile">
+            <header><h2>{title}</h2><strong className={title === "Late" ? "bad" : undefined}>{dollars(rows.reduce((sum, i) => sum + i.total, 0))}</strong></header>
             <ul>{(showsAll ? rows : rows.slice(0, TOP_OF_PILE)).map((invoice) => <li key={invoice.number}><Paper invoice={invoice} /></li>)}</ul>
           </section>
         ))}
