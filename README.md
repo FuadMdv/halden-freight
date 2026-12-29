@@ -1,5 +1,7 @@
 # Halden Freight
 
+[![Checks](https://github.com/FuadMdv/halden-freight/actions/workflows/checks.yml/badge.svg)](https://github.com/FuadMdv/halden-freight/actions/workflows/checks.yml)
+
 Software for a made-up trucking company in Columbus, Ohio. It starts with one question: a truck is empty and far from home, so which load should it take back?
 
 Load boards show the rate. The rate is not what the trip earns. This app takes off empty miles, fuel, driver pay, truck wear, nights out and the next load the truck would miss. Then it compares the result with driving home empty. The load with the highest rate is often not the one that earns the most.
