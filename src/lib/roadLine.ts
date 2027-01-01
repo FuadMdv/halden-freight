@@ -8,6 +8,9 @@ export type LonLat = [lon: number, lat: number];
 
 const SHAPES = shapes as unknown as Record<string, LonLat[]>;
 
+/** Every road we know, for the map under the routes. */
+export const allRoads = Object.values(SHAPES);
+
 /** The true line of a route on the map, road by road. */
 export function roadLine({ stretches }: Route): LonLat[] {
   return stretches.flatMap(({ road, reversed }) => {

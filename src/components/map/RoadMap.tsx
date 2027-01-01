@@ -14,6 +14,14 @@ export type ClearSpace = { top: number; right: number; bottom: number; left: num
 const PHONE_SPACE: ClearSpace = { top: 52, right: 60, bottom: 120, left: 60 };
 const PHONE_LANE_SPACE: ClearSpace = { top: 60, right: 72, bottom: 90, left: 72 };
 
+/** On a small map the same free space would leave no room for the route, so it takes at most this share of each side. */
+const MOST_CLEAR = 0.6;
+function clearIn({ clientWidth, clientHeight }: HTMLElement, { top, right, bottom, left }: ClearSpace): ClearSpace {
+  const across = Math.min(1, (clientWidth * MOST_CLEAR) / (left + right));
+  const down = Math.min(1, (clientHeight * MOST_CLEAR) / (top + bottom));
+  return { top: top * down, right: right * across, bottom: bottom * down, left: left * across };
+}
+
 /** Puts a pin on a place. Pins are ordinary elements over the map, so they are drawn again when it moves. */
 export type PlaceOnMap = (id: PlaceId) => CSSProperties;
 
@@ -47,7 +55,7 @@ export function RoadMap({ legs, stops, others = NONE, clear, canZoom, truckAt, i
     const isPhone = matchMedia("(max-width: 860px)").matches;
     // The stops have labels of their own, and a name under the route would be hard to read.
     map.setFilter("city-names", cityNames(legs.flatMap((leg) => leg.route.places).map(placeName)));
-    const fit = (duration: number) => map.fitBounds(area, { padding: isPhone ? (isLane ? PHONE_LANE_SPACE : PHONE_SPACE) : clear, maxZoom: 7.2, duration });
+    const fit = (duration: number) => map.fitBounds(area, { padding: clearIn(map.getContainer(), isPhone ? (isLane ? PHONE_LANE_SPACE : PHONE_SPACE) : clear), maxZoom: 7.2, duration });
     const refit = () => fit(0);
     fit(isStill ? 0 : 700);
     map.on("resize", refit);
