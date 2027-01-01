@@ -3,7 +3,7 @@
 import { Banknote, Files, Hourglass } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { mondayOf, NOW, shortDate, type Instant } from "@/lib/clock";
+import { mondayOf, now, shortDate, type Instant } from "@/lib/clock";
 import { plural, type Debt } from "@/lib/haul";
 import { dollars } from "@/lib/money";
 import { placeName } from "@/lib/places";
@@ -49,7 +49,7 @@ type Pile = { title: string; rows: InvoiceRow[] };
 function pilesOf(rows: InvoiceRow[], dayOf: (invoice: InvoiceRow) => Instant, word: string): Pile[] {
   const weeks = Map.groupBy(rows, (invoice) => shortDate(mondayOf(dayOf(invoice))));
   return [...weeks].map(([monday, ofWeek]) => {
-    const isThisWeek = monday === shortDate(mondayOf(NOW));
+    const isThisWeek = monday === shortDate(mondayOf(now()));
     return { title: isThisWeek ? `${word}this week` : `${word}week of ${monday}`, rows: ofWeek };
   });
 }

@@ -18,10 +18,11 @@ type LoadFormProps = {
   result: EmailResult | null;
   /** Tells which fact the person is checking, so its words can be lit in the email. */
   onOpenFact?: (fact: DraftFact) => void;
+  onSaved?: () => Promise<void>;
 };
 
 /** The facts of one load. Nothing is saved before the person adds it, and the server checks it again. */
-export function LoadForm({ truckId, result, onOpenFact }: LoadFormProps) {
+export function LoadForm({ truckId, result, onOpenFact, onSaved }: LoadFormProps) {
   const router = useRouter();
   const { send, error, isSending } = useSend();
   const [draft, setDraft] = useState(result?.draft ?? EMPTY_DRAFT);
@@ -51,6 +52,7 @@ export function LoadForm({ truckId, result, onOpenFact }: LoadFormProps) {
   async function add() {
     const added = await send<{ offer: Offer; trucksInReach: string[] }>("/api/offers", "POST", draft);
     if (!added) return;
+    await onSaved?.();
     router.refresh();
     if (added.trucksInReach.includes(truckId)) router.push(`/loads/${added.offer.id}?truck=${truckId}`);
     else setOutOfReach(true);

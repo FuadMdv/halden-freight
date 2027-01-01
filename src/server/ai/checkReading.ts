@@ -1,4 +1,4 @@
-import { localTime, NOW } from "@/lib/clock";
+import { localTime, now } from "@/lib/clock";
 import type { DraftFact, DraftLoad, EmailResult } from "@/lib/draft";
 import { PLACES } from "@/lib/places";
 import type { Trailer } from "@/lib/trip";
@@ -33,7 +33,7 @@ const amountsIn = (email: string) => {
 const weekdayName = (date: string, length: "long" | "short") =>
   new Intl.DateTimeFormat("en-US", { weekday: length, timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`)).toLowerCase();
 
-const dayAfterNow = (days: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(NOW + days * 86_400_000);
+const dayAfterNow = (days: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now() + days * 86_400_000);
 
 function namesDate(quote: string, date: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) return false;

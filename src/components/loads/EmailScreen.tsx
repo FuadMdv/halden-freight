@@ -1,9 +1,12 @@
 "use client";
 
-import { ArrowLeft, Clock, DollarSign, Eraser, ListChecks, Mail, MapPin, Package, Pencil, ScanText, Truck } from "lucide-react";
+import { ArrowLeft, Clock, DollarSign, Eraser, ListChecks, Mail, MailQuestionMark, MailX, MapPin, Package, Pencil, ScanText, Truck } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { when } from "@/lib/clock";
 import type { DraftFact, EmailResult } from "@/lib/draft";
+import type { Mail as BrokerMail } from "@/lib/mail";
 import { MailText } from "../MailText";
 import { PageHead, Tile } from "../ui";
 import { useSend } from "../useSend";
@@ -17,18 +20,33 @@ const LOOKS_FOR = [
 ];
 
 /** A broker email becomes a load in two steps: the AI reads it, then a person checks each fact against its words. */
-export function EmailScreen({ truckId, sampleEmail }: { truckId: string; sampleEmail: string }) {
+export function EmailScreen({ truckId, sampleEmail, waiting }: { truckId: string; sampleEmail: string; /** Emails that came in and need an answer. */ waiting: BrokerMail[] }) {
+  const router = useRouter();
   const { send, error, isSending } = useSend();
   const [email, setEmail] = useState(sampleEmail);
   const [result, setResult] = useState<EmailResult | null>(null);
+  const [openMail, setOpenMail] = useState<BrokerMail | null>(null);
   const [isByHand, setByHand] = useState(false);
   const [openFact, setOpenFact] = useState<DraftFact | null>(null);
 
   async function read() {
     setResult(await send<EmailResult>("/api/emails/read", "POST", { email }));
   }
+  function open(mail: BrokerMail) {
+    setOpenMail(mail);
+    setResult({ ...mail, email: mail.text, isSavedExample: false });
+  }
+  /** Once its load is saved, or is not for us, the email leaves the list. */
+  async function finishMail() {
+    if (openMail && (await send(`/api/emails/${encodeURIComponent(openMail.id)}`, "DELETE"))) router.refresh();
+  }
+  async function setAside() {
+    await finishMail();
+    startAgain();
+  }
   function startAgain() {
     setResult(null);
+    setOpenMail(null);
     setByHand(false);
     setOpenFact(null);
   }
@@ -36,13 +54,14 @@ export function EmailScreen({ truckId, sampleEmail }: { truckId: string; sampleE
   return (
     <>
       <PageHead title={isByHand ? "Type in a load" : result ? readTitle(result) : "Read a broker email"} note={email === sampleEmail && !result && !isByHand ? "This one is a sample. Clear it and paste your own." : undefined}>
+        {openMail && <button className="btn" onClick={setAside} disabled={isSending}><MailX /> Not for us</button>}
         {(result || isByHand) && <button className="btn" onClick={startAgain}><ScanText /> {result ? "Read another email" : "Read an email"}</button>}
         <Link className="btn" href={`/loads?truck=${truckId}`}><ArrowLeft /> All loads</Link>
       </PageHead>
       {result && (
         <div className="email">
           <Tile icon={<Mail />} title="The email" className="email-text"><MailText text={result.email} quotes={Object.values(result.sources)} openQuote={openFact ? result.sources[openFact] : undefined} isSample={result.isSavedExample} /></Tile>
-          <Tile icon={<Package />} title="The load in it"><LoadForm truckId={truckId} result={result} onOpenFact={setOpenFact} /></Tile>
+          <Tile icon={<Package />} title="The load in it"><LoadForm truckId={truckId} result={result} onOpenFact={setOpenFact} onSaved={finishMail} /></Tile>
         </div>
       )}
       {isByHand && <Tile icon={<Package />} title="The load"><LoadForm truckId={truckId} result={null} /></Tile>}
@@ -56,10 +75,27 @@ export function EmailScreen({ truckId, sampleEmail }: { truckId: string; sampleE
               <button type="button" className="btn" onClick={() => setByHand(true)}><Pencil /> Type it in</button>
             </div>
           </Tile>
-          <Tile icon={<ListChecks />} title="What the AI looks for" className="email-looks">
-            <ul>{LOOKS_FOR.map(({ Icon, what, why }) => <li key={what}><Icon /><b>{what}</b><span>{why}</span></li>)}</ul>
-            <p className="quiet">You check every fact before the load is saved.</p>
-          </Tile>
+          <div className="email-side">
+            {waiting.length > 0 && (
+              <Tile icon={<MailQuestionMark />} title="Came in, with a question left" className="email-waiting">
+                <ul>
+                  {waiting.map((mail) => (
+                    <li key={mail.id}>
+                      <button type="button" onClick={() => open(mail)}>
+                        <b>{mail.draft.broker ?? mail.sender}</b>
+                        <span className="quiet">{when(mail.receivedAt)}</span>
+                        <span>{mail.questions.map(({ text }) => text).join(" ")}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </Tile>
+            )}
+            <Tile icon={<ListChecks />} title="What the AI looks for" className="email-looks">
+              <ul>{LOOKS_FOR.map(({ Icon, what, why }) => <li key={what}><Icon /><b>{what}</b><span>{why}</span></li>)}</ul>
+              <p className="quiet">You check every fact before the load is saved.</p>
+            </Tile>
+          </div>
         </form>
       )}
     </>

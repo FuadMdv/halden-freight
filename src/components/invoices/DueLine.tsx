@@ -1,6 +1,6 @@
 import { Mail } from "lucide-react";
 import type { CSSProperties } from "react";
-import { NOW, shortDate, type Instant } from "@/lib/clock";
+import { now, shortDate, type Instant } from "@/lib/clock";
 import type { InvoiceRow } from "@/server/haulViews";
 
 /** Two labels closer than this, as a share of the line, would touch. */
@@ -8,7 +8,7 @@ const LABEL = 0.18;
 
 /** The days since the invoice was sent. What runs past the 30 a customer has is red. */
 export function DueLine({ invoice: { sentAt, dueAt, paidAt, remindedAt } }: { invoice: InvoiceRow }) {
-  const end = paidAt ?? NOW;
+  const end = paidAt ?? now();
   const span = Math.max(end, dueAt) - sentAt;
   const at = (instant: Instant) => (instant - sentAt) / span;
   const left = (share: number) => `${(share * 100).toFixed(2)}%`;

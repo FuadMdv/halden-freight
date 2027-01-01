@@ -3,7 +3,7 @@ import type { EmailReading } from "@/server/ai/reading";
 
 export type InboxEmail = { id: string; sender: string; receivedAt: Instant; text: string; reading: EmailReading };
 
-/** A made-up broker email that is waiting this afternoon, with the answer saved for it. */
+/** Made-up broker emails that are waiting this afternoon, with the answers saved for them. The second one names no pay. */
 export const inbox: InboxEmail[] = [
   {
     id: "mail-1",
@@ -28,6 +28,31 @@ Marlin Gate Freight`,
       pounds: { value: 26400, quote: "26,400 lbs" },
       pickup: { value: { date: "2026-12-16", opens: "13:00", closes: "16:00", zone: "CT" }, quote: "today 1pm to 4pm CT" },
       delivery: { value: { date: "2026-12-17", opens: "06:00", closes: "13:00", zone: "ET" }, quote: "tomorrow 6am to 1pm ET" },
+    },
+  },
+  {
+    id: "mail-2",
+    sender: "Owen Castell",
+    receivedAt: localTime("2026-12-16", "13:20"),
+    text: `Hello, do you have a reefer near Milwaukee tomorrow?
+
+Pickup Milwaukee WI, Thu 12/17, 8am to noon CT
+Delivery Toledo OH, Fri 12/18, 7am to 11am ET
+Butter and cream, 34,000 lbs, reefer at 36 degrees
+What would you need on this one?
+
+Owen Castell
+Bayline Cold Freight`,
+    reading: {
+      isLoadOffer: true,
+      broker: { value: "Bayline Cold Freight", quote: "Bayline Cold Freight" },
+      from: { value: "milwaukee", quote: "Milwaukee WI" },
+      to: { value: "toledo", quote: "Toledo OH" },
+      pays: null,
+      trailer: { value: "reefer", quote: "reefer at 36 degrees" },
+      pounds: { value: 34000, quote: "34,000 lbs" },
+      pickup: { value: { date: "2026-12-17", opens: "08:00", closes: "12:00", zone: "CT" }, quote: "Thu 12/17, 8am to noon CT" },
+      delivery: { value: { date: "2026-12-18", opens: "07:00", closes: "11:00", zone: "ET" }, quote: "Fri 12/18, 7am to 11am ET" },
     },
   },
 ];

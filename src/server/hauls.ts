@@ -1,8 +1,11 @@
-import { NOW } from "@/lib/clock";
+import { now } from "@/lib/clock";
 import { waitingPay, type Haul, type Invoice } from "@/lib/haul";
 import type { InvoiceChange, InvoiceRequest, PaperRequest } from "@/lib/requests";
 import { RequestError } from "./http";
 import { getStore, type Books, type Person } from "./store";
+
+/** Our own numbers go on from here. */
+const LAST_OLD_INVOICE = 2100;
 
 function findHaul({ hauls }: Books, id: string): Haul {
   const haul = hauls.find((h) => h.id === id);
@@ -17,7 +20,7 @@ export const addPaper = (person: Person, haulId: string, { signedBy, problem }: 
     if (person.role === "driver" && haul.driverId !== person.driverId) throw new RequestError(403, "This is not your trip.");
     if (!haul.dock) throw new RequestError(409, "This load is not delivered yet.");
     if (haul.paper) throw new RequestError(409, "The signed paper is already here.");
-    haul.paper = { signedBy, problem: problem || null, sentBy: person.name, sentAt: NOW };
+    haul.paper = { signedBy, problem: problem || null, sentBy: person.name, sentAt: now() };
     return haul;
   });
 
@@ -32,10 +35,10 @@ export const createInvoice = (person: Person, haulId: string, { takenOff }: Invo
     if (takenOff >= haul.pays) throw new RequestError(400, "This takes off more than the load pays.");
 
     const { customer, from, to, dock, pays } = haul;
-    const number = String(Math.max(...books.invoices.map((i) => Number(i.number))) + 1);
+    const number = String(Math.max(LAST_OLD_INVOICE, ...books.invoices.map((i) => Number(i.number))) + 1);
     const invoice: Invoice = {
       number, haulId, customer, from, to, deliveredAt: dock.left, pays, waiting: waitingPay(dock), takenOff,
-      sentAt: NOW, paidAt: null, remindedAt: null,
+      sentAt: now(), paidAt: null, remindedAt: null,
     };
     books.invoices.push(invoice);
     return invoice;
@@ -47,11 +50,11 @@ export const changeInvoice = (person: Person, number: string, { change }: Invoic
     if (!invoice) throw new RequestError(404, "This invoice does not exist.");
     if (change === "reminded") {
       if (invoice.paidAt) throw new RequestError(409, "This invoice is already paid.");
-      invoice.remindedAt = NOW;
+      invoice.remindedAt = now();
       return invoice;
     }
     if (person.role !== "manager") throw new RequestError(403, "Only the operations manager marks payments.");
     if (change === "paid" && invoice.paidAt) throw new RequestError(409, "This invoice is already paid.");
-    invoice.paidAt = change === "paid" ? NOW : null;
+    invoice.paidAt = change === "paid" ? now() : null;
     return invoice;
   });

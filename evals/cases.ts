@@ -5,8 +5,9 @@ import type { EmailReading } from "../src/server/ai/reading";
 export type EvalCase = {
   name: string;
   email: string;
-  /** The recorded model answer. Some are wrong on purpose: the code has to catch them. */
-  recorded: EmailReading;
+  recorded?: EmailReading;
+  /** The recorded answer is wrong on purpose and shows what our code does with it. A live model is not asked. */
+  isOnlyRecorded?: true;
   expected: { isLoadOffer?: boolean; draft: Partial<DraftLoad>; questions: DraftFact[] };
 };
 
@@ -46,7 +47,7 @@ const noRateReading: EmailReading = {
   delivery: { value: { date: "2026-12-18", opens: "09:00", closes: "09:00", zone: null }, quote: "Friday Dec 18 by appointment 9:00" },
 };
 
-export const cases: EvalCase[] = [
+export const CASES: EvalCase[] = [
   {
     name: "Reads a complete email",
     email: savedExample.email,
@@ -68,12 +69,14 @@ export const cases: EvalCase[] = [
   },
   {
     name: "Drops a pay the model made up",
+    isOnlyRecorded: true,
     email: noRate,
     recorded: { ...noRateReading, pays: { value: 1600, quote: "What would you need on this one?" } },
     expected: { draft: { pays: null, to: "akron" }, questions: ["pays"] },
   },
   {
     name: "Drops a quote that is not in the email, and a day the quote does not say",
+    isOnlyRecorded: true,
     email: centralTimes,
     recorded: {
       ...centralReading,

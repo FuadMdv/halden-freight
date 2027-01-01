@@ -1,12 +1,21 @@
+import { companyDatabase } from "@/company/database";
+import { signedInStaff } from "@/company/session";
 import { getStore, type Person } from "./store";
 
 export const SESSION_COOKIE = "halden-person";
 const DEFAULT_PERSON = "dana";
 
-/** There are no passwords here: the cookie only says which made-up person is looking. */
-export async function findPerson(id: string | undefined): Promise<Person> {
+/** With a company database people sign in. The public demo has no accounts, and a cookie names the made-up person. */
+export const isDemo = () => companyDatabase() === null;
+
+/** Null when nobody is signed in. */
+export async function findPerson(demoId: string | undefined): Promise<Person | null> {
+  if (!isDemo()) {
+    const row = await signedInStaff();
+    return row && ({ id: row.id, name: row.name, role: row.role, driverId: row.driver_id } as Person);
+  }
   const people = await getStore().people();
-  return people.find((p) => p.id === id) ?? people.find((p) => p.id === DEFAULT_PERSON)!;
+  return people.find((p) => p.id === demoId) ?? people.find((p) => p.id === DEFAULT_PERSON)!;
 }
 
 export function personFromRequest(request: Request) {

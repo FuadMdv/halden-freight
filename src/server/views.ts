@@ -1,5 +1,5 @@
 import { inboundSegments, tripSegments, type Segment } from "@/lib/board";
-import { monthOf, NOW, type Instant } from "@/lib/clock";
+import { monthOf, now, type Instant } from "@/lib/clock";
 import { assignLoads, EMPTY_WAY, type Comparison } from "@/lib/compare";
 import { arrivalFor, driverDay, isLateFor, type DriverDay } from "@/lib/fleet";
 import { summarizeLanes, type Lane } from "@/lib/lanes";
@@ -76,7 +76,7 @@ export async function todayView(): Promise<TodayView> {
     const trip = booked?.trip ?? best?.trip ?? comparison.empty;
     const shared = {
       truckId: truck.id, driver: driver.name, place: truck.status.at, past: driver.log, segments: tripSegments(trip),
-      homeAt: trip.homeAt, nights: trip.nights, nextOut: truck.nextOut, isLate: trip.missesNextOut, drivingLeft: driverDay(driver, NOW).drivingLeft,
+      homeAt: trip.homeAt, nights: trip.nights, nextOut: truck.nextOut, isLate: trip.missesNextOut, drivingLeft: driverDay(driver, now()).drivingLeft,
     };
     if (booking && booked) return { ...shared, state: "booked", bookingId: booking.id, plan: booked, mail: mailOf(mails, booked) };
     const runnable = comparison.plans.filter((plan): plan is RunnablePlan => plan.canRun);
@@ -94,7 +94,7 @@ export async function todayView(): Promise<TodayView> {
     const { miles, homeAt, nights, timeline } = arrivalFor(near, clockOf(driver), costs.rates);
     return [{
       state: "inbound", truckId: truck.id, driver: driver.name, place: near, past: driver.log, segments: inboundSegments(timeline, carrying !== null),
-      homeAt, nights, nextOut: truck.nextOut, isLate: isLateFor(truck.nextOut, homeAt, costs.rates), drivingLeft: driverDay(driver, NOW).drivingLeft,
+      homeAt, nights, nextOut: truck.nextOut, isLate: isLateFor(truck.nextOut, homeAt, costs.rates), drivingLeft: driverDay(driver, now()).drivingLeft,
       miles, carrying,
     }];
   });
@@ -116,6 +116,8 @@ export async function countWaiting() {
   const { trucks, bookings } = await snapshot();
   return trucks.filter((t) => t.status.kind === "empty" && !bookings.some((b) => b.truckId === t.id)).length;
 }
+
+export const hasEmptyTruck = async () => emptyTrucks(await snapshot()).length > 0;
 
 /* ---------- Return loads ---------- */
 
@@ -150,7 +152,7 @@ export async function loadsView(truckId?: string): Promise<LoadsView> {
     driver: driver.name,
     at: truck.status.at,
     since: truck.status.since,
-    day: driverDay(driver, NOW),
+    day: driverDay(driver, now()),
     nextOut: truck.nextOut,
     comparison: compareFor(row, data),
     mails,
@@ -196,7 +198,7 @@ export async function driversView(): Promise<DriverRow[]> {
       const place = status.kind === "inbound" ? status.near : status.kind === "empty" ? status.at : "columbus";
       const arrival = status.kind === "yard" ? null : arrivalFor(place, clockOf(driver), costs.rates);
       return {
-        id: driver.id, name: driver.name, truckId: truck.id, place, log: driver.log, day: driverDay(driver, NOW),
+        id: driver.id, name: driver.name, truckId: truck.id, place, log: driver.log, day: driverDay(driver, now()),
         home: arrival && { homeAt: arrival.homeAt, miles: arrival.miles, driveMinutes: arrival.driveMinutes, needsRest: arrival.nights > 0 },
       };
     })
@@ -243,10 +245,11 @@ export type MyTripView = {
   delivery: MyDelivery | null;
 };
 
-export async function myTripView(person: Person): Promise<MyTripView> {
+/** Null while the driver's truck does not stand empty away from home. */
+export async function myTripView(person: Person): Promise<MyTripView | null> {
   const data = await snapshot();
   const row = emptyTrucks(data).find((r) => r.driver.id === person.driverId);
-  if (!row) throw new RequestError(404, "You have no truck today.");
+  if (!row) return null;
   const booking = data.bookings.find((b) => b.truckId === row.truck.id);
   const comparison = compareFor(row, data);
   const plan = booking && planOf(comparison, booking.offerId);
@@ -255,7 +258,7 @@ export async function myTripView(person: Person): Promise<MyTripView> {
   return {
     truckId: row.truck.id,
     at: row.truck.status.at,
-    day: driverDay(row.driver, NOW),
+    day: driverDay(row.driver, now()),
     way: { legs, stops, miles, timeline },
     load: plan ? { broker: plan.offer.broker, pounds: plan.offer.pounds, from: plan.offer.from, to: plan.offer.to } : null,
     delivery: await myDelivery(person),

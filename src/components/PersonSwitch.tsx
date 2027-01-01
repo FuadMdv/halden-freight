@@ -10,7 +10,7 @@ const ROLE_NAMES: Record<Role, string> = { manager: "Manager", dispatcher: "Disp
 
 type PersonSwitchProps = { people: { id: string; name: string; role: Role }[]; current: string };
 
-/** Stands in for a sign-in, so a visitor can see what each role sees. */
+/** Only in the demo, so a visitor can see what each role sees. */
 export function PersonSwitch({ people, current }: PersonSwitchProps) {
   const router = useRouter();
   const { send, isSending } = useSend();

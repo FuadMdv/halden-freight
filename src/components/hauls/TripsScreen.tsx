@@ -4,7 +4,7 @@ import { ArrowDown, ArrowRight, ArrowUp, Clock, FileQuestion, Package, Receipt, 
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { fullDate, NOW, when } from "@/lib/clock";
+import { fullDate, now, when } from "@/lib/clock";
 import { plural } from "@/lib/haul";
 import { dollars } from "@/lib/money";
 import { placeName } from "@/lib/places";
@@ -73,7 +73,7 @@ export function TripsScreen({ trips }: { trips: HaulRow[] }) {
 
 function dayOf({ state, at }: HaulRow) {
   if (state === "road" || state === "booked") return "Not delivered yet";
-  return fullDate(at) === fullDate(NOW) ? "Today" : fullDate(at);
+  return fullDate(at) === fullDate(now()) ? "Today" : fullDate(at);
 }
 
 /** A row puts its trip on the map. On a phone there is no map here, and the row opens the trip. */

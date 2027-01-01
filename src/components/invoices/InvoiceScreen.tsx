@@ -4,7 +4,7 @@ import { ArrowLeft, Banknote, Building2, CalendarDays, Check, Copy, Hourglass, M
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { NOW, shortDate } from "@/lib/clock";
+import { now, shortDate } from "@/lib/clock";
 import { plural, reminderText } from "@/lib/haul";
 import { dollars } from "@/lib/money";
 import { placeName, placeWithState } from "@/lib/places";
@@ -70,8 +70,8 @@ type ReminderProps = { invoice: InvoiceRow; onSent: () => void; isSending: boole
 /** The app writes the letter. A person sends it from their own mail and then says so here. */
 function Reminder({ invoice, onSent, isSending }: ReminderProps) {
   const [isCopied, setCopied] = useState(false);
-  const text = reminderText(invoice, `${placeName(invoice.from)} to ${placeName(invoice.to)}`, NOW);
-  const isSentToday = invoice.remindedAt !== null && shortDate(invoice.remindedAt) === shortDate(NOW);
+  const text = reminderText(invoice, `${placeName(invoice.from)} to ${placeName(invoice.to)}`, now());
+  const isSentToday = invoice.remindedAt !== null && shortDate(invoice.remindedAt) === shortDate(now());
 
   async function copy() {
     await navigator.clipboard.writeText(text);

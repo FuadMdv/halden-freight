@@ -3,7 +3,7 @@
 import { ChartColumn, HandCoins, Route, TrendingDown, Truck } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { NOW, shortDate } from "@/lib/clock";
+import { now, shortDate } from "@/lib/clock";
 import type { Lane } from "@/lib/lanes";
 import { dollars, signed } from "@/lib/money";
 import { placeName } from "@/lib/places";
@@ -59,7 +59,7 @@ export function LanesScreen({ months }: { months: LaneMonth[] }) {
 /** The chosen lane on the map, and every trip we made on it. */
 function LaneDetails({ lane }: { lane: Lane }) {
   const { from, to } = lane;
-  const way = useMemo(() => oneWay(from, to, NOW), [from, to]);
+  const way = useMemo(() => oneWay(from, to, now()), [from, to]);
   return (
     <Tile icon={<Route />} title={laneName(lane)} side={`${way.legs[0].route.miles} mi`} className="lane" isFlush>
       <div className="stage"><LaneMap legs={way.legs} stops={way.stops} /></div>

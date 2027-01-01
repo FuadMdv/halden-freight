@@ -1,3 +1,5 @@
+import { hasRealClock } from "@/company/clock";
+
 /** Instants are epoch milliseconds, so they travel through JSON unchanged. */
 export type Instant = number;
 
@@ -26,8 +28,11 @@ export function localTime(date: string, time: string, zone: Zone = "ET"): Instan
   return wall - offsetAt(guess, zone);
 }
 
-/** The software shows one fixed moment, so every figure can be checked again later. */
+/** The demo stands still at this moment, so every figure can be checked again later. */
 export const NOW: Instant = localTime("2026-12-16", "14:00");
+
+/** Whole minutes, so the server and the browser draw the same page. */
+export const now = (): Instant => (hasRealClock() ? Math.floor(Date.now() / MINUTE) * MINUTE : NOW);
 
 const show = (options: Intl.DateTimeFormatOptions) => {
   const format = new Intl.DateTimeFormat("en-US", { timeZone: YARD_ZONE, ...options });
@@ -39,6 +44,7 @@ export const hourOfDay = show({ hour: "numeric" });
 export const weekday = show({ weekday: "short" });
 export const fullDate = show({ weekday: "long", month: "long", day: "numeric" });
 export const monthOf = show({ month: "long" });
+export const yearOf = show({ year: "numeric" });
 export const shortDate = show({ month: "short", day: "numeric" });
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -48,7 +54,7 @@ export const mondayOf = (instant: Instant): Instant => instant - WEEKDAYS.indexO
 
 /** "9:10 PM" today, "Thu 10:52 AM" on any other day. */
 export function when(instant: Instant) {
-  return shortDate(instant) === shortDate(NOW) ? timeOfDay(instant) : `${weekday(instant)} ${timeOfDay(instant)}`;
+  return shortDate(instant) === shortDate(now()) ? timeOfDay(instant) : `${weekday(instant)} ${timeOfDay(instant)}`;
 }
 
 /** 510 minutes as "8 h 30 min". */

@@ -1,4 +1,4 @@
-import { NOW } from "@/lib/clock";
+import { now } from "@/lib/clock";
 import { compareLoads, type Comparison } from "@/lib/compare";
 import { arrivalFor, type Driver, type Truck } from "@/lib/fleet";
 import { clockFromLog, type DriverClock } from "@/lib/hours";
@@ -17,7 +17,7 @@ export async function snapshot(): Promise<Snapshot> {
   return { trucks, drivers, offers, bookings, costs };
 }
 
-export const clockOf = (driver: Driver) => clockFromLog(driver.log, driver.weekBefore, NOW);
+export const clockOf = (driver: Driver) => clockFromLog(driver.log, driver.weekBefore, now());
 export const driverOf = (truck: Truck, drivers: Driver[]) => drivers.find((d) => d.id === truck.driverId)!;
 
 /** When a truck on its way back reaches the yard. Null for any other truck. */

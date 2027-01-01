@@ -4,7 +4,7 @@ import type { Person, Role } from "./store";
 
 /** An answer the person can act on. Anything else that goes wrong becomes a plain 500. */
 export class RequestError extends Error {
-  constructor(readonly status: 400 | 403 | 404 | 409, message: string) {
+  constructor(readonly status: 400 | 401 | 403 | 404 | 409, message: string) {
     super(message);
   }
 }
@@ -19,6 +19,7 @@ export function route<P = Record<string, never>>(roles: Role[], handler: Handler
   return async (request: Request, context: Context<P>) => {
     try {
       const person = await personFromRequest(request);
+      if (!person) throw new RequestError(401, "Sign in first.");
       if (!roles.includes(person.role)) throw new RequestError(403, "Your role does not allow this.");
       return Response.json(await handler({ request, person, params: await context.params }));
     } catch (error) {

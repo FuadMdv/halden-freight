@@ -1,4 +1,4 @@
-import { NOW } from "@/lib/clock";
+import { now } from "@/lib/clock";
 import { RequestError } from "./http";
 import { compareFor, emptyTrucks, snapshot } from "./snapshot";
 import { getStore, type Person } from "./store";
@@ -16,7 +16,7 @@ export async function bookLoad(person: Person, truckId: string, offerId: string)
   if (!plan) throw new RequestError(409, `The pickup is too far away for truck ${truckId}.`);
   if (!plan.canRun) throw new RequestError(409, `Truck ${truckId} cannot run this load. ${plan.reason}.`);
 
-  const booking = await getStore().addBooking({ truckId, offerId, bookedBy: person.id, bookedAt: NOW });
+  const booking = await getStore().addBooking({ truckId, offerId, bookedBy: person.id, bookedAt: now() });
   if (!booking) throw new RequestError(409, "Someone booked this load a moment ago.");
   return booking;
 }

@@ -1,4 +1,4 @@
-import { NOW, type Instant } from "@/lib/clock";
+import { now, type Instant } from "@/lib/clock";
 import { daysLate, debtsOf, dueAt, haulState, invoiceTotal, waitingPay, type Debt, type Haul, type HaulState, type Invoice } from "@/lib/haul";
 import type { Dollars } from "@/lib/money";
 import type { PlaceId } from "@/lib/places";
@@ -104,7 +104,7 @@ export async function myDelivery(person: Person): Promise<MyDelivery | null> {
 /* ---------- Invoices ---------- */
 
 export type InvoiceRow = Invoice & { total: Dollars; dueAt: Instant; daysLate: number };
-const invoiceRow = (invoice: Invoice): InvoiceRow => ({ ...invoice, total: invoiceTotal(invoice), dueAt: dueAt(invoice), daysLate: daysLate(invoice, NOW) });
+const invoiceRow = (invoice: Invoice): InvoiceRow => ({ ...invoice, total: invoiceTotal(invoice), dueAt: dueAt(invoice), daysLate: daysLate(invoice, now()) });
 
 export type InvoicesView = { open: InvoiceRow[]; paid: InvoiceRow[]; debts: Debt[]; owed: Dollars; late: Dollars };
 
@@ -112,7 +112,7 @@ export type InvoicesView = { open: InvoiceRow[]; paid: InvoiceRow[]; debts: Debt
 export async function invoicesView(): Promise<InvoicesView> {
   const { invoices } = await getStore().books();
   const rows = invoices.map(invoiceRow);
-  const debts = debtsOf(invoices, NOW);
+  const debts = debtsOf(invoices, now());
   return {
     open: rows.filter((i) => !i.paidAt).sort((a, b) => a.dueAt - b.dueAt),
     paid: rows.filter((i) => i.paidAt).sort((a, b) => b.paidAt! - a.paidAt!),
@@ -134,5 +134,5 @@ export async function invoiceView(number: string): Promise<InvoiceView> {
 /** What one customer owes us today. Null when everything is paid. */
 export async function debtOf(customer: string): Promise<Debt | null> {
   const { invoices } = await getStore().books();
-  return debtsOf(invoices, NOW).find((d) => d.customer === customer) ?? null;
+  return debtsOf(invoices, now()).find((d) => d.customer === customer) ?? null;
 }
